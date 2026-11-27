@@ -215,7 +215,9 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
         _selectedMode == null ||
         _plannedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please complete all required fields.')),
+        const SnackBar(content: Text('Please complete all required fields.' ,style: const TextStyle(color: Colors.black),
+          ),
+          backgroundColor: Colors.white,),
       );
       return;
     }
@@ -225,7 +227,13 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
     if (objectiveError != null) {
       setState(() => _objectiveError = objectiveError);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(objectiveError)),
+        SnackBar(
+          content: Text(
+            objectiveError,
+            style: const TextStyle(color: Colors.black),
+          ),
+          backgroundColor: Colors.white,
+        ),
       );
       return;
     }
@@ -235,7 +243,9 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
         const SnackBar(
           content: Text(
             'A plan for this unit and topic already exists.',
+          style: const TextStyle(color: Colors.black),
           ),
+          backgroundColor: Colors.white,
         ),
       );
       return;

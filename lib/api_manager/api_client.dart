@@ -22,9 +22,14 @@ class ApiClient {
 
     // This is the development machine's Wi-Fi address for physical Android devices.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+<<<<<<< HEAD
       return 'http://192.168.31.114:8080';
       // return 'http://192.168.31.56:8081';
       // return 'http://10.77.30.205:8080';
+=======
+      //return 'http://192.168.31.114:8080';
+       return 'http://192.168.31.56:8081';
+>>>>>>> ab989740af4ebea05dbe6fbca40dc70bd7d0bc61
     }
     return 'http://localhost:8080';
   }
@@ -373,7 +378,11 @@ class ApiClient {
             Uri.parse('$baseUrl$path'),
             headers: {
               'Content-Type': 'application/json',
+<<<<<<< HEAD
               if (token.isNotEmpty) 'Authorization': 'Bearer $token', 
+=======
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+>>>>>>> ab989740af4ebea05dbe6fbca40dc70bd7d0bc61
             },
             body: jsonEncode(body),
           )
