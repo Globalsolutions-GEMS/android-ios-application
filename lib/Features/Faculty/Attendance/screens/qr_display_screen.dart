@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Features/Faculty/Attendance/Bloc/qr_attendance_bloc.dart';
 import 'package:erp_app/Features/Faculty/Attendance/Bloc/qr_attendance_event.dart';
@@ -7,9 +9,13 @@ import 'package:erp_app/Features/Faculty/Attendance/Bloc/qr_attendance_state.dar
 import 'package:erp_app/Features/Faculty/Attendance/model/qr_attendance_model.dart';
 import 'package:erp_app/Services/location_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:erp_app/Core/widgets/app_dialog.dart';
 
 /// Shows the QR to the class and the live Present / Absent lists.
 class QrDisplayScreen extends StatelessWidget {
@@ -59,6 +65,10 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
   Timer? _tickTimer;
   bool _locating = true;
   String? _locationError;
+
+  // Used to capture the QR card as an image for sharing
+  final GlobalKey _qrKey = GlobalKey();
+  bool _sharing = false;
 
   @override
   void initState() {
@@ -120,54 +130,77 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
     }
   }
 
-  Future<void> _confirmStop() async {
-    final stop = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Stop QR?'),
-        content: const Text(
-          'Students who have not scanned will be marked Absent.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Stop QR'),
-          ),
-        ],
-      ),
+  // Captures the QR card as a PNG and opens the share sheet
+  Future<void> _shareQr() async {
+    if (_sharing) return;
+    _sharing = true;
+    try {
+      final boundary =
+          _qrKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return;
+
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) return;
+
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/attendance_qr.png');
+      await file.writeAsBytes(data.buffer.asUint8List());
+
+      await Share.shareXFiles(
+        [XFile(file.path)],
+        text:
+            'Attendance QR for ${widget.args.date}. '
+            'Scan it from the ERP app. Valid for a short time only.',
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          AppTheme.showThemedSnackBar(context, 'Could not share the QR'),
+        );
+      }
+    } finally {
+      _sharing = false;
+    }
+  }
+
+    Future<void> _confirmStop() async {
+    final stop = await AppDialog.confirm(
+      context,
+      title: 'Stop QR?',
+      message: 'Students who have not scanned will be marked Absent.',
+      icon: Icons.stop_circle_rounded,
+      iconColor: _red,
+      confirmText: 'Stop QR',
+      confirmColor: _red,
     );
-    if (stop == true && mounted) {
+    if (stop && mounted) {
       context.read<QrAttendanceBloc>().add(const QrCloseRequested());
     }
   }
 
   Future<void> _confirmLeave() async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Leave this screen?'),
-        content: const Text(
-          'The QR keeps running until it expires. You can open it again from '
-          'Generate QR for the same class.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
-          ),
-        ],
-      ),
+    final leave = await AppDialog.confirm(
+      context,
+      title: 'Leave this screen?',
+      message:
+          'The QR keeps running until it expires. You can open it again '
+          'from Generate QR for the same class.',
+      icon: Icons.exit_to_app_rounded,
+      iconColor: _primary,
+      confirmText: 'Leave',
+      cancelText: 'Stay',
     );
-    if (leave == true && mounted) Navigator.of(context).pop();
+        if (leave && mounted) {
+      // Send the running session id back to Mark Attendance
+      final s = context.read<QrAttendanceBloc>().state;
+      Navigator.of(context).pop(
+        s is QrAttendanceLoaded ? s.session.qrSessionId : null,
+      );
+    }
   }
+
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -293,30 +326,46 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
     });
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(12),
       decoration: _cardDecoration(),
       child: Column(
         children: [
-          Text(
-            showQr ? 'Scan this QR to mark attendance' : 'QR stopped',
-            style: const TextStyle(
-              color: _dark,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+          // This part is captured as the shared image
+          RepaintBoundary(
+            key: _qrKey,
+            child: Container(
+              color: Colors.white,
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                children: [
+                  Text(
+                    showQr ? 'Scan this QR to mark attendance' : 'QR stopped',
+                    style: const TextStyle(
+                      color: _dark,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (showQr)
+                    QrImageView(
+                      data: payload,
+                      size: 240,
+                      backgroundColor: Colors.white,
+                    )
+                  else
+                    const SizedBox(
+                      height: 240,
+                      child: Icon(
+                        Icons.qr_code_2,
+                        size: 120,
+                        color: Color(0xFFCBD5E1),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          if (showQr)
-            QrImageView(
-              data: payload,
-              size: 240,
-              backgroundColor: Colors.white,
-            )
-          else
-            const SizedBox(
-              height: 240,
-              child: Icon(Icons.qr_code_2, size: 120, color: Color(0xFFCBD5E1)),
-            ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -331,6 +380,48 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
               ),
             ],
           ),
+                   // Share button (only while the QR is visible)
+          if (showQr) ...[
+            const SizedBox(height: 14),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _shareQr,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF6D4AFF), Color(0xFF9B6BFF)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _primary.withOpacity(0.35),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.share_rounded, size: 20, color: Colors.white),
+                      SizedBox(width: 10),
+                      Text(
+                        'Share QR',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -130,15 +130,16 @@ class MarkAttendanceBloc
         _update(emit, (s) => s.copyWith(groupsLoading: false, groupsError: error));
         return;
       }
-
+final all = _parseList(response.body, TimetableItemModel.fromJson);
+print('API items: ${all.length}');
+print('wanted session: ${event.sessionId}, academic: $academicSessionId');
+for (final i in all) {
+  print('item session: ${i.attendanceSessionId}, academic: ${i.academicSessionId}');
+}
       // Same filters as the web
+           // Attendance session already belongs to one academic session
       final items = _parseList(response.body, TimetableItemModel.fromJson)
-          .where(
-            (item) =>
-                item.attendanceSessionId == event.sessionId &&
-                (academicSessionId == null ||
-                    item.academicSessionId == academicSessionId),
-          )
+          .where((item) => item.attendanceSessionId == event.sessionId)
           .toList();
 
       _update(
@@ -200,8 +201,9 @@ class MarkAttendanceBloc
     );
 
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final academicSessionId = await _academicSessionId(preferences);
+      // Academic session of the selected class (from the time table)
+      final groupSession = group.divisions.first.academicSessionId;
+      final int? academicSessionId = groupSession == 0 ? null : groupSession;
       final count = group.divisions.length;
       final subjectId = group.divisions.first.subjectId;
 
@@ -402,8 +404,8 @@ class MarkAttendanceBloc
       // Refresh covered lectures (keeps old counts if it fails)
       var coverage = base.topicCoverage;
       try {
-        final preferences = await SharedPreferences.getInstance();
-        final academicSessionId = await _academicSessionId(preferences);
+        final groupSession = group.divisions.first.academicSessionId;
+        final int? academicSessionId = groupSession == 0 ? null : groupSession;
         final all = await _apiClient.getData(ApiEndPoints.attendanceAll);
         if (all.isSuccess) {
           coverage = topicCoverageFrom(

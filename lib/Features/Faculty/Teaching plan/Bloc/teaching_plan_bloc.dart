@@ -115,6 +115,7 @@ class TeachingPlanBloc extends Bloc<TeachingPlanEvent, TeachingPlanState> {
       selectedUnitId: event.unitId,
       topics: const [],
       topicsLoading: true,
+      clearMutationMessage: true,
     ));
 
     try {
@@ -135,6 +136,7 @@ class TeachingPlanBloc extends Bloc<TeachingPlanEvent, TeachingPlanState> {
       emit(current.copyWith(
         topics: List.unmodifiable(topics),
         topicsLoading: false,
+        clearMutationMessage: true,
       ));
     } catch (_) {
       emit(current.copyWith(topicsLoading: false));
