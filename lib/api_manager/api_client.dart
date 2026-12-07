@@ -22,14 +22,8 @@ class ApiClient {
 
     // This is the development machine's Wi-Fi address for physical Android devices.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-<<<<<<< HEAD
-      return 'http://192.168.31.114:8080';
+     return 'http://192.168.31.115:8080';
       // return 'http://192.168.31.56:8081';
-      // return 'http://10.77.30.205:8080';
-=======
-      //return 'http://192.168.31.114:8080';
-       return 'http://192.168.31.56:8081';
->>>>>>> ab989740af4ebea05dbe6fbca40dc70bd7d0bc61
     }
     return 'http://localhost:8080';
   }
@@ -49,7 +43,7 @@ class ApiClient {
     Map<String, dynamic>? body,
     bool authenticated = false,
   }) async {
-    try { 
+    try {
       final headers = <String, String>{'Content-Type': 'application/json'};
 
       if (authenticated) {
@@ -142,6 +136,9 @@ class ApiClient {
     String? instituteAddress,
     int? roleId,
     int? instituteId,
+    int? studentId,
+    int? courseId,
+    int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('auth_token', token);
@@ -167,6 +164,15 @@ class ApiClient {
     if (instituteId != null) {
       await preferences.setInt('institute_id', instituteId);
     }
+    if (studentId != null) {
+  await preferences.setInt('student_id', studentId);
+}
+if (courseId != null) {
+  await preferences.setInt('course_id', courseId);
+}
+if (academicSessionId != null) {
+  await preferences.setInt('academic_session_id', academicSessionId);
+} 
   }
 
   /// Authenticated PUT. Sends the saved login token as a Bearer header.
@@ -378,11 +384,7 @@ class ApiClient {
             Uri.parse('$baseUrl$path'),
             headers: {
               'Content-Type': 'application/json',
-<<<<<<< HEAD
-              if (token.isNotEmpty) 'Authorization': 'Bearer $token', 
-=======
               if (token.isNotEmpty) 'Authorization': 'Bearer $token',
->>>>>>> ab989740af4ebea05dbe6fbca40dc70bd7d0bc61
             },
             body: jsonEncode(body),
           )

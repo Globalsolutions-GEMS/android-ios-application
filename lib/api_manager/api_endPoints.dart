@@ -2,6 +2,7 @@ class ApiEndPoints {
   ApiEndPoints._();
 
   static const String login = '/auth/login';
+  static const String logout = '/auth/logout';
   static const String requestReset = '/auth/request-reset';
   static const String verifyOtp = '/auth/verify-otp';
   static const String fetchUserContact = '/auth/fetch-user-contact';
@@ -93,8 +94,10 @@ class ApiEndPoints {
   static String announcementDownload(String fileName) =>
       '/api/announcements/download/$fileName';
 
-  // Role & Module Permissions
-  static String roleMenus(int roleId) => '/menus/$roleId';
-  static String instituteModules(int instituteId) => '/api/institute-module/$instituteId';
+   static String studentAttendance(int studentId) => '/attendance/student/$studentId'; 
+
+    // Role & Module Permissions
+   static String roleMenus(int roleId) => '/menus/$roleId';
+   static String instituteModules(int instituteId) => '/api/institute-module/$instituteId';
 
 }

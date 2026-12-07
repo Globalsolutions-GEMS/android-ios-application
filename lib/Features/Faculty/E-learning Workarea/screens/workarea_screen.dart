@@ -11,20 +11,11 @@ class UserWorkAreaScreen extends StatelessWidget {
 
   final ValueChanged<WorkAreaItem>? onCardTap;
 
-  static const List<WorkAreaItem> _items = [
-    WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
-    WorkAreaItem('Tests & Exam', 'testcreation', Icons.school_outlined, Color(0xFF2878C7)),
-    WorkAreaItem('Question Bank', 'questionbank', Icons.storage_outlined, Color(0xFF0D9488)),
-    WorkAreaItem('Online Classes', 'onlineclass', Icons.videocam_outlined, Color(0xFFDB7C26)),
-    WorkAreaItem('Evaluations', 'evaluation', Icons.star_outline_rounded, Color(0xFFB7791F)),
-    WorkAreaItem('Gradebook', 'gradebook', Icons.bar_chart_rounded, Color(0xFF3976B9)),
-    WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
-    WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
-    WorkAreaItem('Discussion Forum', 'DiscussionForum', Icons.forum_outlined, Color(0xFF6B69C8)),
-    WorkAreaItem('Test Troubleshoot', 'TestTroubleShoot', Icons.fact_check_outlined, Color(0xFF4B8B55)),
-    WorkAreaItem('E Resources Upload', 'eResourcesUpload', Icons.file_upload_outlined, Color(0xFF327C9B)),
-    WorkAreaItem('Reports and Analytics', 'eReportsandanalytics', Icons.trending_up_rounded, Color(0xFF8A65B8)),
-  ];
+ static const List<WorkAreaItem> _items = [
+  WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
+  WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
+  WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
+];
 
   @override
   Widget build(BuildContext context) {

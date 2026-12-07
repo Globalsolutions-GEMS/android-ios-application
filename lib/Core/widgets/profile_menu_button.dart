@@ -7,6 +7,7 @@ import 'package:erp_app/Features/Profile/screens/profile_avatar.dart';
 import 'package:erp_app/Features/Profile/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:erp_app/Core/utils/logout_helper.dart';
 
 /// Account icon for the dashboard app bars. Opens a small profile popup.
 class ProfileMenuButton extends StatelessWidget {
@@ -183,12 +184,7 @@ class _ProfilePopup extends StatelessWidget {
         const SizedBox(height: 8),
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const LoginScreen()),
-              (route) => false,
-            );
-          },
+         onTap: () => LogoutHelper.confirmAndLogout(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             child: Row(

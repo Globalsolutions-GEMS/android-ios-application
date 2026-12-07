@@ -6,6 +6,7 @@ import 'package:erp_app/Features/Login/screens/login_screen.dart';
 import 'package:erp_app/Features/Faculty/Syllabus Upload/screens/create_syllabus_screen.dart';
 import 'package:erp_app/Features/Faculty/Attendance/screens/mark_attendance_screen.dart';
 import 'package:erp_app/Features/Profile/screens/profile_screen.dart';
+import 'package:erp_app/Core/utils/logout_helper.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -173,14 +174,7 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.logout_rounded,
                     iconColor: const Color(0xFFDC2626),
                     textColor: const Color(0xFFDC2626),
-                    onTap: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => LogoutHelper.confirmAndLogout(context),
                   ),
                 ],
               ),
