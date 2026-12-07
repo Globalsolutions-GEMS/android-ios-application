@@ -70,6 +70,20 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
       _schedule = a.scheduleAt;
       _validity = a.validUntil;
       _fileName = a.attachmentName;
+      // If expired, prevent editing
+      if (a.isExpired) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Validity date expired – you cannot edit'),
+                backgroundColor: _red,
+              ),
+            );
+            Navigator.pop(context);
+          }
+        });
+      }
     }
   }
 
@@ -124,6 +138,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
   }
 
   Future<void> _pickSchedule() async {
+    setState(() => _scheduleError = null);
     final picked = await _pickDateTime(current: _schedule, first: _today);
     if (picked == null) return;
 
@@ -140,6 +155,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
   }
 
   Future<void> _pickValidity() async {
+    setState(() => _validityError = null);
     final first = _schedule == null
         ? _today
         : DateTime(_schedule!.year, _schedule!.month, _schedule!.day);
@@ -166,6 +182,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
   }
 
   Future<void> _pickFile() async {
+    setState(() => _fileError = null);
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: _allowedExt,
@@ -288,23 +305,37 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
                 title: 'Announcement details',
                 child: Column(
                   children: [
-                    TextFormField(
-                      controller: _title,
-                      textCapitalization: TextCapitalization.sentences,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      decoration: _decoration('Title', hint: 'Enter title'),
-                      validator: (v) => _validateText(v ?? '', 'Title'),
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        colorScheme: Theme.of(context).colorScheme.copyWith(
+                          error: _border,
+                        ),
+                      ),
+                      child: TextFormField(
+                        controller: _title,
+                        textCapitalization: TextCapitalization.sentences,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        decoration: _decoration('Title', hint: 'Enter title'),
+                        validator: (v) => _validateText(v ?? '', 'Title'),
+                      ),
                     ),
                     const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _content,
-                      minLines: 4,
-                      maxLines: 6,
-                      textCapitalization: TextCapitalization.sentences,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      decoration:
-                          _decoration('Content', hint: 'Enter content'),
-                      validator: (v) => _validateText(v ?? '', 'Content'),
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        colorScheme: Theme.of(context).colorScheme.copyWith(
+                          error: _border,
+                        ),
+                      ),
+                      child: TextFormField(
+                        controller: _content,
+                        minLines: 4,
+                        maxLines: 6,
+                        textCapitalization: TextCapitalization.sentences,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        decoration:
+                            _decoration('Content', hint: 'Enter content'),
+                        validator: (v) => _validateText(v ?? '', 'Content'),
+                      ),
                     ),
                   ],
                 ),
@@ -490,9 +521,23 @@ InputDecoration _decoration(String label, {String? hint}) {
         borderSide: BorderSide(color: c),
       );
   return InputDecoration(
-    labelText: '$label *',
+    label: RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: const TextStyle(color: _muted),
+          ),
+          const TextSpan(
+            text: ' *',
+            style: TextStyle(color: _red),
+          ),
+        ],
+      ),
+    ),
     hintText: hint,
     errorMaxLines: 2,
+    errorStyle: const TextStyle(color: _red),
     alignLabelWithHint: true,
     filled: true,
     fillColor: Colors.white,
@@ -500,8 +545,8 @@ InputDecoration _decoration(String label, {String? hint}) {
     border: outline(_border),
     enabledBorder: outline(_border),
     focusedBorder: outline(_primary),
-    errorBorder: outline(_red),
-    focusedErrorBorder: outline(_red),
+    errorBorder: outline(_border),
+    focusedErrorBorder: outline(_primary),
   );
 }
 

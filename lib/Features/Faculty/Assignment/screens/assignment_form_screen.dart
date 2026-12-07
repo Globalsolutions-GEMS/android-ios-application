@@ -142,6 +142,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
   // ---------- pickers ----------
 
   Future<void> _pickDueDate() async {
+    setState(() => _dueError = null);
     final now = DateTime.now();
     final initial =
         (_dueDate != null && _dueDate!.isAfter(now)) ? _dueDate! : now;
@@ -169,6 +170,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
   }
 
   Future<void> _pickFile() async {
+    setState(() => _fileError = null);
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
@@ -365,35 +367,62 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextFormField(
-                  controller: _title,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _decoration('Title', hint: 'Enter title'),
-                  validator: (v) =>
-                      _validateText(v ?? '', 'Title is required', 'Title'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _description,
-                  minLines: 2,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration:
-                      _decoration('Description', hint: 'Enter description'),
-                  validator: (v) => _validateText(
-                    v ?? '',
-                    'Description is required',
-                    'Description',
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme.copyWith(
+                      error: _border,
+                    ),
+                  ),
+                  child: TextFormField(
+                    controller: _title,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(color: _ink),
+                    decoration: _decoration('Title', hint: 'Enter title'),
+                    validator: (v) =>
+                        _validateText(v ?? '', 'Title is required', 'Title'),
+                    onChanged: (_) => _formKey.currentState?.validate(),
                   ),
                 ),
                 const SizedBox(height: 14),
-                TextFormField(
-                  controller: _marks,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      _decoration('Assignment marks', hint: 'Enter marks'),
-                  validator: (v) => _validateMarks(v ?? ''),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme.copyWith(
+                      error: _border,
+                    ),
+                  ),
+                  child: TextFormField(
+                    controller: _description,
+                    minLines: 2,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(color: _ink),
+                    decoration:
+                        _decoration('Description', hint: 'Enter description'),
+                    validator: (v) => _validateText(
+                      v ?? '',
+                      'Description is required',
+                      'Description',
+                    ),
+                    onChanged: (_) => _formKey.currentState?.validate(),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme.copyWith(
+                      error: _border,
+                    ),
+                  ),
+                  child: TextFormField(
+                    controller: _marks,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    style: const TextStyle(color: _ink),
+                    decoration:
+                        _decoration('Assignment marks', hint: 'Enter marks'),
+                    validator: (v) => _validateMarks(v ?? ''),
+                    onChanged: (_) => _formKey.currentState?.validate(),
+                  ),
                 ),
                 const SizedBox(height: 14),
                 InkWell(
@@ -407,6 +436,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                       errorText: _dueError,
                     ).copyWith(
                       suffixIcon: const Icon(Icons.event_outlined, color: _muted),
+                      errorStyle: const TextStyle(color: _red),
                     ),
                     child: Text(
                       _dueDate == null ? '' : _formatDateTime(_dueDate!),
@@ -415,9 +445,21 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Submission type *',
-                  style: TextStyle(
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Submission type'),
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(
+                          color: _red,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: const TextStyle(
                     color: _ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -670,18 +712,32 @@ InputDecoration _decoration(String label, {String? hint, String? errorText}) {
         borderSide: BorderSide(color: c),
       );
   return InputDecoration(
-    labelText: '$label *',
+    label: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: label),
+          const TextSpan(
+            text: ' *',
+            style: TextStyle(color: _red),
+          ),
+        ],
+      ),
+    ),
     hintText: hint,
     errorText: errorText,
     errorMaxLines: 2,
+    errorStyle: const TextStyle(color: _red),
+    labelStyle: const TextStyle(color: _muted),
+    hintStyle: const TextStyle(color: _muted),
+    floatingLabelStyle: const TextStyle(color: _primary),
     filled: true,
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: outline(_border),
     enabledBorder: outline(_border),
     focusedBorder: outline(_primary),
-    errorBorder: outline(_red),
-    focusedErrorBorder: outline(_red),
+    errorBorder: outline(_border),
+    focusedErrorBorder: outline(_primary),
   );
 }
 

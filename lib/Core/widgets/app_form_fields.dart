@@ -254,8 +254,7 @@ class _FieldShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasError = errorText != null;
-    final borderColor = hasError ? _red : (highlighted ? _primary : _border);
+    final borderColor = highlighted ? _primary : _border;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,7 +320,7 @@ class _FieldShell extends StatelessWidget {
             ),
           ),
         ),
-        if (hasError)
+        if (errorText != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(

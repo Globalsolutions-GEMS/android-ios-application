@@ -1,3 +1,4 @@
+import 'package:erp_app/Core/widgets/app_confirm_dialog.dart';
 import 'package:erp_app/Core/widgets/app_form_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +13,7 @@ const Color _ink = Color(0xFF0F172A);
 const Color _muted = Color(0xFF64748B);
 const Color _canvas = Color(0xFFF6F7FB);
 const Color _line = Color(0xFFE8ECF2);
+const Color _red = Color(0xFFDC2626);
 
 
 class TeachingPlanFormScreen extends StatefulWidget {
@@ -60,6 +62,10 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
   final _objectiveController = TextEditingController();
   int _conflictPage = 0;
   String? _objectiveError;
+  String? _unitError;
+  String? _topicError;
+  String? _modeError;
+  String? _dateError;
 
   @override
   void initState() {
@@ -124,6 +130,7 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
         } else {
           _plannedDate = picked;
           _conflictPage = 0; // Reset pagination on date change
+          _dateError = null;
         }
       });
     }
@@ -210,15 +217,16 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
   }
 
   Future<void> _save() async {
-    if (_selectedUnit == null ||
-        _selectedTopic == null ||
-        _selectedMode == null ||
-        _plannedDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please complete all required fields.' ,style: const TextStyle(color: Colors.black),
-          ),
-          backgroundColor: Colors.white,),
-      );
+    setState(() {
+      _unitError = _selectedUnit == null ? 'Unit is required' : null;
+      _topicError = _selectedTopic == null ? 'Topic is required' : null;
+      _modeError = _selectedMode == null ? 'Teaching mode is required' : null;
+      _dateError = _plannedDate == null ? 'Planned date is required' : null;
+    });
+    if (_unitError != null ||
+        _topicError != null ||
+        _modeError != null ||
+        _dateError != null) {
       return;
     }
 
@@ -226,26 +234,14 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
     final objectiveError = _validateObjective(_objectiveController.text);
     if (objectiveError != null) {
       setState(() => _objectiveError = objectiveError);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            objectiveError,
-            style: const TextStyle(color: Colors.black),
-          ),
-          backgroundColor: Colors.white,
-        ),
-      );
       return;
     }
 
     if (_isDuplicateUnitTopic()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'A plan for this unit and topic already exists.',
-          style: const TextStyle(color: Colors.black),
-          ),
-          backgroundColor: Colors.white,
+          content: Text('A plan for this unit and topic already exists.'),
+          backgroundColor: _red,
         ),
       );
       return;
@@ -277,46 +273,14 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
   Future<bool?> _showConflictWarning(
     List<TeachingPlanConflict> conflicts,
   ) {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Schedule conflict'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'You already have ${conflicts.length} plan(s) on this date:',
-              style: const TextStyle(fontSize: 13, color: _muted),
-            ),
-            const SizedBox(height: 10),
-            for (final c in conflicts.take(4))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  '• ${c.subjectName} — ${c.unitName} / ${c.topic}',
-                  style: const TextStyle(fontSize: 12.5, color: _ink),
-                ),
-              ),
-            if (conflicts.length > 4)
-              Text(
-                '…and ${conflicts.length - 4} more',
-                style: const TextStyle(fontSize: 12, color: _muted),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: _primary),
-            child: const Text('Continue'),
-          ),
-        ],
-      ),
+    final dateStr = _plannedDate != null ? _formatDate(_plannedDate!) : '';
+    return AppConfirmDialog.show(
+      context,
+      icon: Icons.calendar_today_outlined,
+      title: 'Schedule conflict',
+      message: 'You already have a planned session for $dateStr. Do you want to add another one?',
+      confirmText: 'Yes, Add Another',
+      cancelText: 'Cancel',
     );
   }
 
@@ -328,6 +292,11 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
       _plannedDate = null;
       _deliveredDate = null;
       _objectiveController.clear();
+      _objectiveError = null;
+      _unitError = null;
+      _topicError = null;
+      _modeError = null;
+      _dateError = null;
     });
   }
 
@@ -366,6 +335,7 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
                       : _formatDate(_plannedDate!),
                   onTap: () => _pickDate(delivered: false),
                   enabled: _isFormEditable,
+                  errorText: _dateError,
                 ),
                 const SizedBox(height: 6),
                 if (_plannedDate != null) _conflictCard(),
@@ -384,10 +354,14 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
                       .toList(),
                   onChanged: (mode) {
                     if (_isFormEditable) {
-                      setState(() => _selectedMode = mode);
+                      setState(() {
+                        _selectedMode = mode;
+                        _modeError = null;
+                      });
                     }
                   },
                   enabled: _isFormEditable,
+                  errorText: _modeError,
                 ),
                 const SizedBox(height: 13),
                 _fieldLabel('Objective'),
@@ -510,6 +484,8 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
           setState(() {
             _selectedUnit = unit;
             _selectedTopic = null;
+            _unitError = null;
+            _topicError = null;
           });
           if (unit != null) {
             widget.bloc.add(TeachingPlanUnitSelected(unit.id));
@@ -517,6 +493,7 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
         }
       },
       enabled: !isEditing,
+      errorText: _unitError,
     );
   }
 
@@ -532,16 +509,32 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
           return _disabledField('Loading topics...');
         }
         final topics = state.topics;
+        // Ensure topics belong to the plan's unit — the bloc may have
+        // auto-loaded topics for the first unit, or the earlier
+        // TeachingPlanUnitSelected event was dropped while loading.
+        if (widget.editingPlan != null &&
+            state.selectedUnitId != widget.editingPlan!.unitId) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            widget.bloc.add(
+              TeachingPlanUnitSelected(widget.editingPlan!.unitId),
+            );
+          });
+        }
         if (topics.isEmpty) {
           return _disabledField('Select a unit first');
         }
         // In edit mode, pick the plan's topic once its unit's topics load.
         if (widget.editingPlan != null && _selectedTopic == null) {
-          final match = topics.where(
-            (t) => t.id == widget.editingPlan!.topicId,
-          );
+          final plan = widget.editingPlan!;
+          final match = topics.where((t) => t.id == plan.topicId);
           if (match.isNotEmpty) {
             _selectedTopic = match.first;
+          } else {
+            final byName = topics.where(
+              (t) => t.topicName.trim().toLowerCase() ==
+                  plan.topicName.trim().toLowerCase(),
+            );
+            if (byName.isNotEmpty) _selectedTopic = byName.first;
           }
         }
         // Clear selection if it's no longer in the new topic list.
@@ -563,10 +556,14 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
               .toList(),
           onChanged: (topic) {
             if (!isEditing) {
-              setState(() => _selectedTopic = topic);
+              setState(() {
+                _selectedTopic = topic;
+                _topicError = null;
+              });
             }
           },
           enabled: !isEditing,
+          errorText: _topicError,
         );
       },
     );

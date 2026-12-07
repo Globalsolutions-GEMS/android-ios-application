@@ -27,12 +27,12 @@ class ApiClient {
     }
     return 'http://localhost:8080';
   }
-//   static String get baseUrl {
-//   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+  //   static String get baseUrl {
+  //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
 
-//   // Live server URL
-//   return 'https://backsuite360.globsolutions.in';
-// }
+  //   // Live server URL
+  //   return 'https://backsuite360.globsolutions.in';
+  // }
 
   static const Duration _timeout = Duration(seconds: 10);
 
