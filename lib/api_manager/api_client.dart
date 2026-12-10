@@ -22,8 +22,8 @@ class ApiClient {
 
     // This is the development machine's Wi-Fi address for physical Android devices.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://192.168.31.114:8080';
-      // return 'http://192.168.31.56:8081';
+       return 'http://192.168.31.115:8080';
+     // return 'http://192.168.31.57:8081';
     }
     return 'http://localhost:8080';
   }
@@ -136,6 +136,9 @@ class ApiClient {
     String? instituteAddress,
     int? roleId,
     int? instituteId,
+    int? studentId,
+    int? courseId,
+    int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('auth_token', token);
@@ -160,6 +163,15 @@ class ApiClient {
     }
     if (instituteId != null) {
       await preferences.setInt('institute_id', instituteId);
+    }
+    if (studentId != null) {
+      await preferences.setInt('student_id', studentId);
+    }
+    if (courseId != null) {
+      await preferences.setInt('course_id', courseId);
+    }
+    if (academicSessionId != null) {
+      await preferences.setInt('academic_session_id', academicSessionId);
     }
   }
 

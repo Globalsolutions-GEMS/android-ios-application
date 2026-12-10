@@ -80,6 +80,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         instituteAddress: loginResponse.institute?.instituteAddress,
         roleId: loginResponse.role?.id,
         instituteId: loginResponse.institute?.id,
+        studentId: loginResponse.studentId,
+        courseId: loginResponse.courseId,
+        academicSessionId: loginResponse.academicSessionId,
       );
       emit(
         LoginSuccess(

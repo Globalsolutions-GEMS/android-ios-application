@@ -44,6 +44,12 @@ class TeachingPlanTopic {
 
   String get displayName => topicName;
 
+  @override
+bool operator ==(Object other) => other is TeachingPlanTopic && other.id == id;
+
+@override
+int get hashCode => id.hashCode;
+
   factory TeachingPlanTopic.fromJson(Map<String, dynamic> json) {
     final unit = json['unit'];
     return TeachingPlanTopic(

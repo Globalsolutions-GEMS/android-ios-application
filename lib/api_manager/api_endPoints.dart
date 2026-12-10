@@ -2,6 +2,7 @@ class ApiEndPoints {
   ApiEndPoints._();
 
   static const String login = '/auth/login';
+  static const String logout = '/auth/logout';
   static const String requestReset = '/auth/request-reset';
   static const String verifyOtp = '/auth/verify-otp';
   static const String fetchUserContact = '/auth/fetch-user-contact';
@@ -11,12 +12,15 @@ class ApiEndPoints {
   // Faculty dashboard : Attendance Mraking
   static const String academicSession = '/academicsession';
   static const String allotmentsAll = '/allotments/all';
+  static const String attendanceSessionConfigAll =
+      '/api/attendance-session-config/all';
   static const String preferenceSelectionsAll = '/prefrenceselectionfinalall';
   static const String timeTable = '/time-table';
   static const String attendanceAll = '/get-all-attendance';
   static const String attendanceSessions = '/attendance-sessions';
   static const String daySequence = '/day-sequence';
-  static const String timeTableByTeacherAndDay ='/time-table/by-teacher-and-day';
+  static const String timeTableByTeacherAndDay =
+      '/time-table/by-teacher-and-day';
   static const String attendanceStatusAll = '/attendance-status/all';
   static const String filterStudents = '/subject-preference/filter-students';
   static const String topicsBySubject = '/topics/by-subject';
@@ -34,7 +38,7 @@ class ApiEndPoints {
 
   //Lecture Overview
   static const String dashboardSummary = '/api/teacher/dashboard-summary';
-  
+
   //Syllabus endpoints
   static const String getFacultySubjectsByUser = '/teacher/subjects/by-user';
   static const String getUnitsBySubject = '/units';
@@ -51,21 +55,24 @@ class ApiEndPoints {
   static const String deleteProfile = '/delete-profile';
   static const String changePassword = '/auth/change-password';
 
-    // Quick Links
+  // Quick Links
   static const String quickLinks = '/quick-links';
   static String quickLinksByUser(int userId) => '/user/$userId';
   static String deleteQuickLink(int id) => '/$id';
 
   // Assessment & Marks Entry
   static const String allTests = '/api/test/all/testmaster';
-  static String testDistributions(int allotmentId) => '/api/test/all-distributions/$allotmentId';
+  static String testDistributions(int allotmentId) =>
+      '/api/test/all-distributions/$allotmentId';
   static const String allAssignments = '/api/elearning-assignments/all';
-  static String assignmentSubmissions(int assignmentId) => '/api/elearning-assignments/$assignmentId/submissions';
+  static String assignmentSubmissions(int assignmentId) =>
+      '/api/elearning-assignments/$assignmentId/submissions';
 
-    // Assignment module (faculty)
+  // Assignment module (faculty)
   static const String studentAdmissionsFilter = '/studentadmissions/filter';
   static const String createAssignment = '/api/elearning-assignments/subject';
-  static const String downloadAssignment = '/api/elearning-assignments/download';
+  static const String downloadAssignment =
+      '/api/elearning-assignments/download';
   static String assignmentsBySubject(int subjectId) =>
       '/api/elearning-assignments/$subjectId';
   static String updateAssignment(int subjectId, int assignmentId) =>
@@ -89,12 +96,22 @@ class ApiEndPoints {
 
   // Announcements (faculty)
   static const String announcements = '/api/announcements';
+  static String announcementsForStudent(int studentId) =>
+      '/api/announcements/student?studentId=$studentId';
   static String announcementById(int id) => '/api/announcements/$id';
   static String announcementDownload(String fileName) =>
       '/api/announcements/download/$fileName';
 
+  static String studentAttendance(int studentId) =>
+      '/attendance/student/$studentId';
+
   // Role & Module Permissions
   static String roleMenus(int roleId) => '/menus/$roleId';
-  static String instituteModules(int instituteId) => '/api/institute-module/$instituteId';
+  static String instituteModules(int instituteId) =>
+      '/api/institute-module/$instituteId';
 
+  static String studentFinalPreferences(int studentId, int courseId) =>
+      '/student/dashboard/final-preferences?studentId=$studentId&courseId=$courseId';
+
+  static const String projectConfiguration = '/project-configuration';
 }
