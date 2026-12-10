@@ -23,7 +23,7 @@ class ApiClient {
     // This is the development machine's Wi-Fi address for physical Android devices.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
      return 'http://192.168.31.115:8080';
-      // return 'http://192.168.31.56:8081';
+      // return 'http://192.168.31.57:8081';
     }
     return 'http://localhost:8080';
   }
@@ -343,10 +343,11 @@ if (academicSessionId != null) {
 
   /// Authenticated multipart upload that sends only the file field
   /// (no JSON text field), e.g. teaching plan bulk upload.
-  Future<Response> uploadFile(
+   Future<Response> uploadFile(
     String path, {
     required String fileField,
     required File file,
+    Map<String, String>? fields,
   }) async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -356,6 +357,7 @@ if (academicSessionId != null) {
       if (token.isNotEmpty) {
         request.headers['Authorization'] = 'Bearer $token';
       }
+      if (fields != null) request.fields.addAll(fields);
       request.files.add(
         await http.MultipartFile.fromPath(fileField, file.path),
       );

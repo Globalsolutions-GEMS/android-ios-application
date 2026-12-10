@@ -31,7 +31,6 @@ const List<MobileMenuItem> mobileMenuItems = [
   // Attendance Module
   MobileMenuItem(
     menuUniqueId: 44209147,
-    menuUniqueId: 44209147,
     title: 'Mark Attendance',
     module: 'Attendance',
     routeName: '/mark-attendance',

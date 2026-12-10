@@ -100,4 +100,12 @@ class ApiEndPoints {
    static String roleMenus(int roleId) => '/menus/$roleId';
    static String instituteModules(int instituteId) => '/api/institute-module/$instituteId';
 
+   static String studentFinalPreferences(int studentId, int courseId) =>
+    '/student/dashboard/final-preferences?studentId=$studentId&courseId=$courseId';
+
+    static const String projectConfiguration = '/project-configuration';
+      static const String createSubmission = '/api/assessment/submission';
+  static String submissionAttachments(int id) =>
+      '/api/assessment/submission/$id/attachments';
+
 }

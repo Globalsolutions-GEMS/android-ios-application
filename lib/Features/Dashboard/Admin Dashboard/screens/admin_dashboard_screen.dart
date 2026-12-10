@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/widgets/app_bottom_nav.dart';
-import 'package:erp_app/Core/widgets/app_drawer.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 
 // Common dashboard for Admin, Staff and Superadmin
@@ -17,7 +16,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        drawer: const AppDrawer(),
         appBar: AppBar(
           title: const Text('Admin Dashboard'),
           actions: [

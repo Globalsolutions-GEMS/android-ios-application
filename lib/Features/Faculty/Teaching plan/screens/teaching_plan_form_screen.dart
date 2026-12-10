@@ -503,23 +503,19 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
       bloc: widget.bloc,
       builder: (context, state) {
         if (state is! TeachingPlanLoaded) {
-          return _disabledField('Loading topics...');
-        }
-        if (state.topicsLoading) {
-          return _disabledField('Loading topics...');
-        }
+  return _topicPlaceholder(
+    isEditing ? widget.editingPlan!.topicName : 'Loading topics...',
+  );
+}
+// In edit mode, wait until topics of the plan's own unit are loaded
+final isLoadingTopics = state.topicsLoading ||
+    (isEditing && state.selectedUnitId != widget.editingPlan!.unitId);
+if (isLoadingTopics) {
+  return _topicPlaceholder(
+    isEditing ? widget.editingPlan!.topicName : 'Loading topics...',
+  );
+}
         final topics = state.topics;
-        // Ensure topics belong to the plan's unit — the bloc may have
-        // auto-loaded topics for the first unit, or the earlier
-        // TeachingPlanUnitSelected event was dropped while loading.
-        if (widget.editingPlan != null &&
-            state.selectedUnitId != widget.editingPlan!.unitId) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            widget.bloc.add(
-              TeachingPlanUnitSelected(widget.editingPlan!.unitId),
-            );
-          });
-        }
         if (topics.isEmpty) {
           return _disabledField('Select a unit first');
         }
@@ -568,6 +564,17 @@ class _TeachingPlanFormScreenState extends State<TeachingPlanFormScreen> {
       },
     );
   }
+
+  Widget _topicPlaceholder(String text) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _fieldLabel('Topic', required: true),
+      const SizedBox(height: 6),
+      _disabledField(text),
+    ],
+  );
+}
 
   Widget _disabledField(String text) {
     return InputDecorator(

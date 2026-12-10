@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:erp_app/Features/Student/Workspace/screens/student_workspace_screen.dart';
+import 'package:erp_app/Core/Config/student_menu_config.dart';
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:erp_app/Features/Profile/Bloc/profile_state.dart';
 import 'package:erp_app/Features/Student/Attendance/screens/student_attendance_screen.dart';
 
 import 'qr_scan_screen.dart';
+import 'student_dashboard_screen.dart';
 
 const Color _grey = Color(0xFF64748B);
 const Color _dark = Color(0xFF0F172A);
@@ -44,6 +46,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
   String _instituteName = '';
   String _instituteAddress = '';
   String _lastLoginTime = '';
+  final Set<String> _expandedModules = {};
 
   @override
   void initState() {
@@ -108,29 +111,77 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
+  // Open screen by menu key (see student_menu_config.dart)
+  void _openMenu(String key) {
+    switch (key) {
+      case 'workspace':
+        _open(const StudentWorkspaceScreen());
+        break;
+      case 'attendance_details':
+        _open(const StudentAttendanceScreen());
+        break;
+      case 'scan_qr':
+        _open(const QrScanScreen());
+        break;
+    }
+  }
+
+  // Module header icon and color
+  ({IconData icon, Color color}) _moduleInfo(String module) {
+    switch (module) {
+      case 'E-learning':
+        return (icon: Icons.school, color: const Color(0xFF7656E8));
+      case 'Attendance':
+        return (icon: Icons.how_to_reg, color: const Color(0xFF0EA5E9));
+      default:
+        return (icon: Icons.apps, color: _grey);
+    }
+  }
+
+  // Item card color, tint and subtitle
+  _MenuItem _toCard(StudentMenuItem item) {
+    switch (item.module) {
+      case 'E-learning':
+        return _MenuItem(
+          title: item.title,
+          subtitle: 'Assignments and announcements',
+          icon: item.icon,
+          color: const Color(0xFF7656E8),
+          tint: const Color(0xFFF5F3FF),
+          onTap: () => _openMenu(item.key),
+        );
+      case 'Attendance':
+        return _MenuItem(
+          title: item.title,
+          subtitle: item.key == 'scan_qr'
+              ? 'Mark your attendance'
+              : 'Subject wise and records',
+          icon: item.icon,
+          color: const Color(0xFF0EA5E9),
+          tint: const Color(0xFFE0F2FE),
+          onTap: () => _openMenu(item.key),
+        );
+      default:
+        return _MenuItem(
+          title: item.title,
+          subtitle: 'Manage',
+          icon: item.icon,
+          color: _grey,
+          tint: const Color(0xFFF1F5F9),
+          onTap: () => _openMenu(item.key),
+        );
+    }
+  }
+
   // ---------- UI ----------
 
   @override
   Widget build(BuildContext context) {
-    // Static menu: add a new item here when a new student screen is ready
-    final menus = <_MenuItem>[
-      _MenuItem(
-        title: 'My Attendance',
-        subtitle: 'Subject wise and records',
-        icon: Icons.fact_check_rounded,
-        color: const Color(0xFF0EA5E9),
-        tint: const Color(0xFFE0F2FE),
-        onTap: () => _open(const StudentAttendanceScreen()),
-      ),
-      _MenuItem(
-        title: 'Scan QR',
-        subtitle: 'Mark your attendance',
-        icon: Icons.qr_code_scanner_rounded,
-        color: const Color(0xFF7656E8),
-        tint: const Color(0xFFF5F3FF),
-        onTap: () => _open(const QrScanScreen()),
-      ),
-    ];
+    // Group static items by module
+    final itemsByModule = <String, List<StudentMenuItem>>{};
+    for (final item in studentMenuItems) {
+      itemsByModule.putIfAbsent(item.module, () => []).add(item);
+    }
 
     return Scaffold(
       backgroundColor: _background,
@@ -177,15 +228,17 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
             const SizedBox(height: 14),
             _sectionHeader('Quick Access'),
             const SizedBox(height: 10),
+            _dashboardCard(),
+            const SizedBox(height: 16),
+            _sectionHeader('Modules'),
+            const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, constraints) {
                 final cardWidth = (constraints.maxWidth - 11) / 2;
-                return Wrap(
-                  spacing: 11,
-                  runSpacing: 11,
+                return Column(
                   children: [
-                    for (final m in menus)
-                      SizedBox(width: cardWidth, child: _MenuCard(item: m)),
+                    for (final entry in itemsByModule.entries)
+                      _moduleSection(entry.key, entry.value, cardWidth),
                   ],
                 );
               },
@@ -201,7 +254,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
       children: [
         Container(
           width: 4,
-          height: 18,
+          height: 24,
           decoration: BoxDecoration(
             color: AppTheme.primaryViolet,
             borderRadius: BorderRadius.circular(2),
@@ -211,11 +264,139 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
         Text(
           title,
           style: const TextStyle(
-            color: _dark,
+            color: Color(0xFF1E293B),
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
+      ],
+    );
+  }
+
+  // Full-width row card (Dashboard / module header)
+  Widget _rowCard({
+    required Color color,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required IconData trailing,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0A0F172A),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Color(0xFF1E293B),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(color: _grey, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(trailing, color: _grey, size: 20),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dashboardCard() {
+    return _rowCard(
+      color: const Color(0xFF7656E8),
+      icon: Icons.space_dashboard_rounded,
+      title: 'Dashboard',
+      subtitle: 'Attendance and assignments',
+      trailing: Icons.arrow_forward_rounded,
+      onTap: () => _open(const StudentDashboardScreen()),
+    );
+  }
+
+  Widget _moduleSection(
+    String module,
+    List<StudentMenuItem> items,
+    double cardWidth,
+  ) {
+    final isExpanded = _expandedModules.contains(module);
+    final info = _moduleInfo(module);
+    final cards = items.map(_toCard).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _rowCard(
+          color: info.color,
+          icon: info.icon,
+          title: module,
+          subtitle: '${items.length} options',
+          trailing: isExpanded
+              ? Icons.keyboard_arrow_up
+              : Icons.keyboard_arrow_down,
+          onTap: () => setState(() {
+            isExpanded
+                ? _expandedModules.remove(module)
+                : _expandedModules.add(module);
+          }),
+        ),
+        const SizedBox(height: 8),
+        if (isExpanded)
+          Wrap(
+            spacing: 11,
+            runSpacing: 11,
+            children: [
+              for (final c in cards)
+                SizedBox(width: cardWidth, child: _MenuCard(item: c)),
+            ],
+          ),
+        const SizedBox(height: 12),
       ],
     );
   }

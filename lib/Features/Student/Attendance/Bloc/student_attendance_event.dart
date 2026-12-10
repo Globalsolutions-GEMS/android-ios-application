@@ -5,7 +5,15 @@ abstract class StudentAttendanceEvent {
   const StudentAttendanceEvent();
 }
 
-/// Loads the logged-in student's attendance.
+/// View button.
 class LoadStudentAttendance extends StudentAttendanceEvent {
-  const LoadStudentAttendance();
+  const LoadStudentAttendance(this.from, this.to);
+
+  final DateTime from;
+  final DateTime to;
+}
+
+/// Cancel button.
+class ClearStudentAttendance extends StudentAttendanceEvent {
+  const ClearStudentAttendance();
 }

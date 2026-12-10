@@ -7,18 +7,21 @@ class UserWorkAreaScreen extends StatelessWidget {
   const UserWorkAreaScreen({
     super.key,
     this.onCardTap,
+    this.items,
   });
 
   final ValueChanged<WorkAreaItem>? onCardTap;
+  final List<WorkAreaItem>? items; // custom cards (student uses this)
 
- static const List<WorkAreaItem> _items = [
-  WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
-  WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
-  WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
-];
+  static const List<WorkAreaItem> _items = [
+    WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
+    WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
+    WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final list = items ?? _items;
     final width = MediaQuery.sizeOf(context).width;
     final crossAxisCount = width >= 900 ? 4 : width >= 600 ? 3 : 2;
 
@@ -64,13 +67,13 @@ class UserWorkAreaScreen extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final rowCount =
-                          (_items.length / crossAxisCount).ceil();
+                          (list.length / crossAxisCount).ceil();
                       return Column(
                         children: List.generate(rowCount, (rowIndex) {
                           final start = rowIndex * crossAxisCount;
                           final end =
-                              (start + crossAxisCount).clamp(0, _items.length);
-                          final rowItems = _items.sublist(start, end);
+                              (start + crossAxisCount).clamp(0, list.length);
+                          final rowItems = list.sublist(start, end);
                           return Padding(
                             padding: EdgeInsets.only(
                               bottom: rowIndex == rowCount - 1 ? 0 : 12,
