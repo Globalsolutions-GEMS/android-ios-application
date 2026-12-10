@@ -60,6 +60,9 @@ class _AssignmentFormView extends StatefulWidget {
 
 class _AssignmentFormViewState extends State<_AssignmentFormView> {
   final _formKey = GlobalKey<FormState>();
+  final _titleKey = GlobalKey<FormFieldState<String>>();
+  final _descriptionKey = GlobalKey<FormFieldState<String>>();
+  final _marksKey = GlobalKey<FormFieldState<String>>();
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _marks = TextEditingController();
@@ -374,13 +377,14 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                     ),
                   ),
                   child: TextFormField(
+                    key: _titleKey,
                     controller: _title,
                     textCapitalization: TextCapitalization.sentences,
                     style: const TextStyle(color: _ink),
                     decoration: _decoration('Title', hint: 'Enter title'),
                     validator: (v) =>
                         _validateText(v ?? '', 'Title is required', 'Title'),
-                    onChanged: (_) => _formKey.currentState?.validate(),
+                    onChanged: (_) => _titleKey.currentState?.validate(),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -391,6 +395,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                     ),
                   ),
                   child: TextFormField(
+                    key: _descriptionKey,
                     controller: _description,
                     minLines: 2,
                     maxLines: 4,
@@ -403,7 +408,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                       'Description is required',
                       'Description',
                     ),
-                    onChanged: (_) => _formKey.currentState?.validate(),
+                    onChanged: (_) => _descriptionKey.currentState?.validate(),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -414,6 +419,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                     ),
                   ),
                   child: TextFormField(
+                    key: _marksKey,
                     controller: _marks,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -421,7 +427,7 @@ class _AssignmentFormViewState extends State<_AssignmentFormView> {
                     decoration:
                         _decoration('Assignment marks', hint: 'Enter marks'),
                     validator: (v) => _validateMarks(v ?? ''),
-                    onChanged: (_) => _formKey.currentState?.validate(),
+                    onChanged: (_) => _marksKey.currentState?.validate(),
                   ),
                 ),
                 const SizedBox(height: 14),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Features/Faculty/E-learning%20Workarea/screens/workarea_screen.dart';
 import 'package:erp_app/Features/Student/Assignment/screens/student_assignment_list_screen.dart';
+import '../../Announcement/screens/announcement_screen.dart';
 import '../Bloc/student_subjects_bloc.dart';
 import '../Bloc/student_subjects_event.dart';
 import '../Bloc/student_subjects_state.dart';
@@ -41,10 +43,12 @@ class _WorkspaceView extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => UserWorkAreaScreen(
           items: const [
-            WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
-            WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
+            WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined,
+                Color(0xFF6750A4)),
+            WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined,
+                Color(0xFFB65C8B)),
           ],
-                    onCardTap: (item) {
+          onCardTap: (item) {
             if (item.page == 'assignment') {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -57,6 +61,10 @@ class _WorkspaceView extends StatelessWidget {
               );
               return;
             }
+            if (item.page == 'annoucement') {
+              _openAnnouncements(context, subject);
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               AppTheme.showThemedSnackBar(
                 context,
@@ -64,6 +72,28 @@ class _WorkspaceView extends StatelessWidget {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAnnouncements(
+    BuildContext context,
+    StudentSubject subject,
+  ) async {
+    final preferences = await SharedPreferences.getInstance();
+    final studentId = preferences.getInt('student_id');
+    if (studentId == null || !context.mounted) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudentAnnouncementScreen(
+          studentId: studentId,
+          subjectId: subject.id,
+          courseId: subject.courseId,
+          subjectName: subject.name,
+          courseName: subject.courseName,
+          academicSessionId: preferences.getInt('academic_session_id'),
         ),
       ),
     );
@@ -111,7 +141,7 @@ class _WorkspaceView extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-                   if (state.subjects.isEmpty) {
+          if (state.subjects.isEmpty) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
