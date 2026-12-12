@@ -17,17 +17,7 @@ class ApiClient {
     defaultValue: '',
   );
 
-  // static String get baseUrl {
-  //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-
-  //   This is the development machine's Wi-Fi address for physical Android devices.
-  //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-  //    return 'http://192.168.31.115:8080';
-  //   // return 'http://192.168.31.57:8081';
-  //   }
-  //   return 'http://localhost:8080';
-  // }
-    static String get baseUrl {
+  static String get baseUrl {
     if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
 
     // This is the development machine's Wi-Fi address for physical Android devices.
@@ -146,9 +136,6 @@ class ApiClient {
     String? instituteAddress,
     int? roleId,
     int? instituteId,
-    int? studentId,
-    int? courseId,
-    int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('auth_token', token);
@@ -174,15 +161,6 @@ class ApiClient {
     if (instituteId != null) {
       await preferences.setInt('institute_id', instituteId);
     }
-    if (studentId != null) {
-  await preferences.setInt('student_id', studentId);
-}
-if (courseId != null) {
-  await preferences.setInt('course_id', courseId);
-}
-if (academicSessionId != null) {
-  await preferences.setInt('academic_session_id', academicSessionId);
-} 
   }
 
   /// Authenticated PUT. Sends the saved login token as a Bearer header.
@@ -353,11 +331,10 @@ if (academicSessionId != null) {
 
   /// Authenticated multipart upload that sends only the file field
   /// (no JSON text field), e.g. teaching plan bulk upload.
-   Future<Response> uploadFile(
+  Future<Response> uploadFile(
     String path, {
     required String fileField,
     required File file,
-    Map<String, String>? fields,
   }) async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -367,7 +344,6 @@ if (academicSessionId != null) {
       if (token.isNotEmpty) {
         request.headers['Authorization'] = 'Bearer $token';
       }
-      if (fields != null) request.fields.addAll(fields);
       request.files.add(
         await http.MultipartFile.fromPath(fileField, file.path),
       );
