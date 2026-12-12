@@ -1,7 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:flutter/services.dart';
 import '../Bloc/student_attendance_bloc.dart';
 import '../Bloc/student_attendance_event.dart';
 import '../Bloc/student_attendance_state.dart';
@@ -16,6 +18,8 @@ const Color _border = Color(0xFFE8ECF2);
 const Color _green = Color(0xFF16A34A);
 const Color _red = Color(0xFFDC2626);
 
+const int _pageSize = 10;
+const double _srW = 44, _dateW = 104, _rollW = 56, _slotMinW = 78;
 const List<String> _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -278,6 +282,23 @@ class StudentAttendanceScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _message(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+      child: Column(
+        children: [
+          Icon(icon, size: 44, color: _muted),
+          const SizedBox(height: 10),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _muted, fontSize: 14),
+          ),
+        ],
       ),
     );
   }

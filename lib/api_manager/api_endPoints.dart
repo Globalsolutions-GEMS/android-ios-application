@@ -98,6 +98,9 @@ class ApiEndPoints {
       '/api/teaching-plan/allotment/$allotmentId';
   static String teachingPlanById(int planId) => '/api/teaching-plan/$planId';
   static const String teachingPlanBulkUpload = '/api/teaching-plan/bulk-upload';
+  // Student teaching plan (read-only)
+  static String studentTeachingPlan(int subjectId, String start, String end) =>
+      '/api/teaching-plan/student/$subjectId?start=$start&end=$end';
 
   // Announcements
   static const String announcements = '/api/announcements';

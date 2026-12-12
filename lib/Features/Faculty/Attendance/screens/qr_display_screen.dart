@@ -29,6 +29,8 @@ class QrDisplayScreen extends StatelessWidget {
     required this.divisions,
     this.subjectName = '',
     this.slotTime = '',
+    this.subjectName = '',
+    this.slotTime = '',
   });
 
   final int sessionId;
@@ -37,6 +39,8 @@ class QrDisplayScreen extends StatelessWidget {
   final int defaultStatusId;
   final int topicId;
   final List<Map<String, int>> divisions;
+    final String subjectName;
+  final String slotTime; // e.g. Slot1 (10:00 to 11:00)
     final String subjectName;
   final String slotTime; // e.g. Slot1 (10:00 to 11:00)
 

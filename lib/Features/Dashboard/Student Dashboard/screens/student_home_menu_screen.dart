@@ -111,11 +111,24 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
-  // Open screen by menu key (see student_menu_config.dart)
+   // Open screen by menu key (see student_menu_config.dart)
   void _openMenu(String key) {
     switch (key) {
-      case 'workspace':
-        _open(const StudentWorkspaceScreen());
+      // E-learning: subject selection first, then the activity screen
+      case 'assignments':
+        _open(const StudentWorkspaceScreen(
+          activity: StudentActivity.assignments,
+        ));
+        break;
+      case 'teaching_plan':
+        _open(const StudentWorkspaceScreen(
+          activity: StudentActivity.teachingPlan,
+        ));
+        break;
+      case 'announcements':
+        _open(const StudentWorkspaceScreen(
+          activity: StudentActivity.announcements,
+        ));
         break;
       case 'attendance_details':
         _open(const AttendanceOverviewScreen());
@@ -141,10 +154,15 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
   // Item card color, tint and subtitle
   _MenuItem _toCard(StudentMenuItem item) {
     switch (item.module) {
-      case 'E-learning':
+           case 'E-learning':
         return _MenuItem(
           title: item.title,
-          subtitle: 'Assignments and announcements',
+          subtitle: switch (item.key) {
+            'assignments' => 'View and submit assignments',
+            'teaching_plan' => 'Planned topics by date',
+            'announcements' => 'Notices from your faculty',
+            _ => 'Open',
+          },
           icon: item.icon,
           color: const Color(0xFF7656E8),
           tint: const Color(0xFFF5F3FF),
