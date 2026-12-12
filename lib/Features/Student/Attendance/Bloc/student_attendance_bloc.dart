@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flutter/foundation.dart';
 import 'package:erp_app/api_manager/api_checker.dart';
 import 'package:erp_app/api_manager/api_client.dart';
 import 'package:erp_app/api_manager/api_endPoints.dart';
-
 import '../model/student_attendance_model.dart';
 import 'student_attendance_event.dart';
 import 'student_attendance_state.dart';
@@ -60,9 +59,20 @@ class StudentAttendanceBloc
         emit(StudentAttendanceFailed(error));
         return;
       }
+      var records =
+          response.body is List ? response.body as List : const [];
+
+      // Keep only the selected subject
+      if (event.subjectId != null) {
+        records = records
+            .where((r) =>
+                r['attendanceSchedule']?['subjectTeacher']?['subject']?['id'] ==
+                event.subjectId)
+            .toList();
+      }
 
       emit(StudentAttendanceLoaded(StudentAttendanceData.fromJson(
-        response.body is List ? response.body as List : const [],
+        records,
         from: event.from,
         to: event.to,
         projectSessionId: projectSessionId,

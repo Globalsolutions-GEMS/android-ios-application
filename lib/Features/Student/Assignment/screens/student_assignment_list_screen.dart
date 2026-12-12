@@ -65,10 +65,13 @@ class _ListView extends StatefulWidget {
 class _ListViewState extends State<_ListView> {
   int _currentPage = 0;
 
-  void _toast(String message) {
+    void _toast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(AppTheme.showThemedSnackBar(context, message));
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        backgroundColor: _red,
+      ));
   }
 
    Future<void> _onAction(StudentAssignment a, bool submitted) async {

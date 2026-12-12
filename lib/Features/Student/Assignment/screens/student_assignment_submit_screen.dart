@@ -18,6 +18,7 @@ const Color _ink = Color(0xFF0F172A);
 const Color _muted = Color(0xFF64748B);
 const Color _border = Color(0xFFE8ECF2);
 const Color _red = Color(0xFFDC2626);
+const Color _green = Color(0xFF16A34A);
 const int _maxBytes = 20 * 1024 * 1024;
 const List<String> _allowed = ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg'];
 
@@ -67,12 +68,14 @@ class _SubmitViewState extends State<_SubmitView> {
     super.dispose();
   }
 
-  void _toast(String message) {
+    void _toast(String message, {bool success = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(AppTheme.showThemedSnackBar(context, message));
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        backgroundColor: success ? _green : _red,
+      ));
   }
-
   // Same rules as web
   String? _validateAnswer(String value, bool required) {
     if (required && value.isEmpty) {
@@ -151,7 +154,7 @@ class _SubmitViewState extends State<_SubmitView> {
         StudentAssignmentSubmitState>(
       listener: (context, state) {
         if (state is StudentAssignmentSubmitLoaded) {
-          _toast('Assignment submitted successfully!');
+          _toast('Assignment submitted successfully!', success: true);
           Navigator.of(context).pop(true);
         }
         if (state is StudentAssignmentSubmitFailed) _toast(state.message);

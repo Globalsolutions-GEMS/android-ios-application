@@ -139,9 +139,6 @@ class ApiClient {
     int? studentId,
     int? courseId,
     int? academicSessionId,
-    int? studentId,
-    int? courseId,
-    int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('auth_token', token);

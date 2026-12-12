@@ -8,7 +8,7 @@ import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_bloc.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_event.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_state.dart';
-import 'package:erp_app/Features/Student/Attendance/screens/student_attendance_screen.dart';
+import 'package:erp_app/Features/Student/Attendance/screens/attendance_overview_screen.dart';
 
 import 'qr_scan_screen.dart';
 import 'student_dashboard_screen.dart';
@@ -118,7 +118,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
         _open(const StudentWorkspaceScreen());
         break;
       case 'attendance_details':
-        _open(const StudentAttendanceScreen());
+        _open(const AttendanceOverviewScreen());
         break;
       case 'scan_qr':
         _open(const QrScanScreen());

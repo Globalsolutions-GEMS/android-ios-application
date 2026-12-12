@@ -158,7 +158,7 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
             '${widget.args.subjectName.isEmpty ? '' : 'Subject: ${widget.args.subjectName}\n'}'
             'Date: ${widget.args.date}\n'
             '${widget.args.slotTime.isEmpty ? '' : 'Time: ${widget.args.slotTime}\n'}'
-            'Scan it from the ERP app. Valid for a short time only.',
+            'Scan it from the ERP app. Valid for 10 mins only.',
       );
     } catch (_) {
       if (mounted) {
