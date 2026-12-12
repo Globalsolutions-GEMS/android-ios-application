@@ -5,7 +5,7 @@ import 'package:erp_app/api_manager/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Profile photo (base64) or the first letter of the name.
+/// Profile photo (base64) or a person icon.
 /// With [showUploadButton] it also shows Upload / Remove actions.
 class ProfileAvatar extends StatefulWidget {
   const ProfileAvatar({
@@ -153,15 +153,10 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
                 backgroundColor: _primary.withOpacity(0.12),
                 backgroundImage: photo,
                 child: photo == null
-                    ? Text(
-                        widget.name.isEmpty
-                            ? '?'
-                            : widget.name[0].toUpperCase(),
-                        style: TextStyle(
-                          fontSize: widget.radius * 0.75,
-                          fontWeight: FontWeight.w700,
-                          color: _primary,
-                        ),
+                    ? Icon(
+                        Icons.person_rounded,
+                        size: widget.radius * 1.3,
+                        color: _primary,
                       )
                     : null,
               ),

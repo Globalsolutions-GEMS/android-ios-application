@@ -10,14 +10,41 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:erp_app/Core/utils/logout_helper.dart';
 
 /// Account icon for the dashboard app bars. Opens a small profile popup.
-class ProfileMenuButton extends StatelessWidget {
+class ProfileMenuButton extends StatefulWidget {
   const ProfileMenuButton({super.key});
+
+  /// Bumped after the profile screen closes so every app bar reloads.
+  static final ValueNotifier<int> refresh = ValueNotifier<int>(0);
+
+  @override
+  State<ProfileMenuButton> createState() => _ProfileMenuButtonState();
+}
+
+class _ProfileMenuButtonState extends State<ProfileMenuButton> {
+  final ProfileBloc _bloc = ProfileBloc()..add(const ProfileLoadRequested());
+
+  @override
+  void initState() {
+    super.initState();
+    ProfileMenuButton.refresh.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    ProfileMenuButton.refresh.removeListener(_reload);
+    _bloc.close();
+    super.dispose();
+  }
+
+  void _reload() => _bloc.add(const ProfileLoadRequested());
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ProfileBloc()..add(const ProfileLoadRequested()),
+    return BlocProvider.value(
+      value: _bloc,
       child: BlocBuilder<ProfileBloc, ProfileState>(
+        // Keep showing the old photo while the new one is loading
+        buildWhen: (_, state) => state is ProfileDataState,
         builder: (context, state) {
           final profile = state is ProfileDataState ? state.profile : null;
           return GestureDetector(
@@ -158,12 +185,13 @@ class _ProfilePopup extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () {
+            onPressed: () async {
               final navigator = Navigator.of(context);
               navigator.pop();
-              navigator.push(
+              await navigator.push(
                 MaterialPageRoute(builder: (_) => const ProfileScreen()),
               );
+              ProfileMenuButton.refresh.value++;
             },
             icon: const Icon(Icons.person_outline_rounded, size: 18),
             label: const Text('My Profile'),
