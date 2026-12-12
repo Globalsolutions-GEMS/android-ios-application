@@ -18,9 +18,7 @@ class StudentAttendanceBloc
     on<ClearStudentAttendance>(
       (event, emit) => emit(const StudentAttendanceInitial()),
     );
-    on<ClearStudentAttendance>(
-      (event, emit) => emit(const StudentAttendanceInitial()),
-    );
+    
   }
 
   final ApiClient _apiClient;
@@ -39,21 +37,6 @@ class StudentAttendanceBloc
         ));
         return;
       }
-
-      // Institute's current session
-      final instituteId = preferences.getInt('institute_id');
-      int? projectSessionId;
-      final config =
-          await _apiClient.getData(ApiEndPoints.projectConfiguration);
-      if (ApiChecker.checkApi(config) == null && config.body is List) {
-        for (final item in config.body as List) {
-          if (item['institute']?['id'] == instituteId) {
-            projectSessionId = item['sessionId']?['id'];
-            break;
-          }
-        }
-      }
-
       // Institute's current session
       final instituteId = preferences.getInt('institute_id');
       int? projectSessionId;

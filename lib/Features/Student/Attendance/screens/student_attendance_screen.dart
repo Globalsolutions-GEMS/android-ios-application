@@ -102,6 +102,7 @@ class StudentAttendanceScreen extends StatelessWidget {
       ),
     );
   }
+}
 
   Widget _summary(List<String> statuses, String rollNo) {
     int count(String code) => statuses.where((s) => s == code).length;
@@ -286,20 +287,4 @@ class StudentAttendanceScreen extends StatelessWidget {
     );
   }
 
-  Widget _message(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
-      child: Column(
-        children: [
-          Icon(icon, size: 44, color: _muted),
-          const SizedBox(height: 10),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: _muted, fontSize: 14),
-          ),
-        ],
-      ),
-    );
-  }
-}
+  
