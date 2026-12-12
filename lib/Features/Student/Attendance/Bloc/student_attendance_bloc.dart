@@ -16,6 +16,9 @@ class StudentAttendanceBloc
       : _apiClient = apiClient ?? ApiClient(),
         super(const StudentAttendanceInitial()) {
     on<LoadStudentAttendance>(_onLoad);
+    on<ClearStudentAttendance>(
+      (event, emit) => emit(const StudentAttendanceInitial()),
+    );
   }
 
   final ApiClient _apiClient;
@@ -35,6 +38,20 @@ class StudentAttendanceBloc
         return;
       }
 
+      // Institute's current session
+      final instituteId = preferences.getInt('institute_id');
+      int? projectSessionId;
+      final config =
+          await _apiClient.getData(ApiEndPoints.projectConfiguration);
+      if (ApiChecker.checkApi(config) == null && config.body is List) {
+        for (final item in config.body as List) {
+          if (item['institute']?['id'] == instituteId) {
+            projectSessionId = item['sessionId']?['id'];
+            break;
+          }
+        }
+      }
+
       final response = await _apiClient.getData(
         ApiEndPoints.studentAttendance(studentId),
       );
@@ -44,8 +61,14 @@ class StudentAttendanceBloc
         return;
       }
 
-      final list = response.body is List ? response.body as List : const [];
-      emit(StudentAttendanceLoaded(StudentAttendanceData.fromJson(list)));
+      emit(StudentAttendanceLoaded(StudentAttendanceData.fromJson(
+        response.body is List ? response.body as List : const [],
+        from: event.from,
+        to: event.to,
+        projectSessionId: projectSessionId,
+        studentSessionId: preferences.getInt('academic_session_id'),
+        courseId: preferences.getInt('course_id'),
+      )));
     } catch (error) {
       emit(StudentAttendanceFailed('Unable to load attendance: $error'));
     }

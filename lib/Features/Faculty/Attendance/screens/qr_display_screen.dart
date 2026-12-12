@@ -27,6 +27,8 @@ class QrDisplayScreen extends StatelessWidget {
     required this.defaultStatusId,
     required this.topicId,
     required this.divisions,
+    this.subjectName = '',
+    this.slotTime = '',
   });
 
   final int sessionId;
@@ -35,6 +37,8 @@ class QrDisplayScreen extends StatelessWidget {
   final int defaultStatusId;
   final int topicId;
   final List<Map<String, int>> divisions;
+    final String subjectName;
+  final String slotTime; // e.g. Slot1 (10:00 to 11:00)
 
   @override
   Widget build(BuildContext context) {
@@ -149,8 +153,11 @@ class _QrDisplayViewState extends State<_QrDisplayView> {
 
       await Share.shareXFiles(
         [XFile(file.path)],
-        text:
-            'Attendance QR for ${widget.args.date}. '
+                text:
+            'Attendance QR\n'
+            '${widget.args.subjectName.isEmpty ? '' : 'Subject: ${widget.args.subjectName}\n'}'
+            'Date: ${widget.args.date}\n'
+            '${widget.args.slotTime.isEmpty ? '' : 'Time: ${widget.args.slotTime}\n'}'
             'Scan it from the ERP app. Valid for a short time only.',
       );
     } catch (_) {

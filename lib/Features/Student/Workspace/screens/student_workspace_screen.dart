@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:erp_app/Core/theme/app_theme.dart';
-import 'package:erp_app/Features/Faculty/E-learning%20Workarea/screens/workarea_screen.dart';
-
+import 'package:erp_app/Features/Student/Assignment/screens/student_assignment_list_screen.dart';
+import 'package:erp_app/Features/Student/Teaching%20Plan/screens/student_teaching_plan_screen.dart';
+import '../../Announcement/screens/announcement_screen.dart';
 import '../Bloc/student_subjects_bloc.dart';
 import '../Bloc/student_subjects_event.dart';
 import '../Bloc/student_subjects_state.dart';
 import '../model/student_subject_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../Announcement/screens/announcement_screen.dart';
 
 const Color _page = Color(0xFFF6F7FB);
 const Color _ink = Color(0xFF172033);
@@ -17,73 +16,95 @@ const Color _muted = Color(0xFF64748B);
 const Color _border = Color(0xFFE8ECF2);
 const Color _primary = Color(0xFF7656E8);
 
-/// Student Workspace: subject cards (same flow as web).
+/// E-learning activities that need a subject first.
+enum StudentActivity {
+  assignments('Assignments'),
+  teachingPlan('Teaching Plan'),
+  announcements('Announcements');
+
+  const StudentActivity(this.title);
+
+  final String title;
+}
+
+/// Subject selection for an E-learning activity.
+/// Pick a subject -> opens that activity for the subject.
 class StudentWorkspaceScreen extends StatelessWidget {
-  const StudentWorkspaceScreen({super.key});
+  const StudentWorkspaceScreen({super.key, required this.activity});
+
+  final StudentActivity activity;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => StudentSubjectsBloc()..add(const LoadStudentSubjects()),
-      child: const _WorkspaceView(),
+      child: _WorkspaceView(activity: activity),
     );
   }
 }
 
 class _WorkspaceView extends StatelessWidget {
-  const _WorkspaceView();
+  const _WorkspaceView({required this.activity});
+
+  final StudentActivity activity;
 
   void _reload(BuildContext context) {
     context.read<StudentSubjectsBloc>().add(const LoadStudentSubjects());
   }
 
-  // Subject -> Work Area (Assignments, Announcements)
-  void _openWorkArea(BuildContext context, StudentSubject subject) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => UserWorkAreaScreen(
-          items: const [
-            WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
-            WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
-          ],
-         onCardTap: (item) {
-  if (item.title == 'Announcements') {
-    _openAnnouncements(context, subject);
-    return;
-  }
-  ScaffoldMessenger.of(context).showSnackBar(
-    AppTheme.showThemedSnackBar(
-      context,
-      '${item.title} - ${subject.name} coming soon',
-    ),
-  );
-},
-        ),
-      ),
-    );
-  }
+  // Subject -> chosen activity screen
+  Future<void> _openActivity(
+    BuildContext context,
+    StudentSubject subject,
+  ) async {
+    switch (activity) {
+      case StudentActivity.assignments:
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => StudentAssignmentListScreen(
+              subjectId: subject.id,
+              subjectName: subject.name,
+              courseName: subject.courseName,
+            ),
+          ),
+        );
+        break;
 
-  Future<void> _openAnnouncements(
-  BuildContext context,
-  StudentSubject subject,
-) async {
-  final preferences = await SharedPreferences.getInstance();
-  final studentId = preferences.getInt('student_id');
-  if (studentId == null || !context.mounted) return;
+      case StudentActivity.teachingPlan:
+        final preferences = await SharedPreferences.getInstance();
+        if (!context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => StudentTeachingPlanScreen(
+              subjectId: subject.id,
+              subjectName: subject.name,
+              courseId: subject.courseId,
+              courseName: subject.courseName,
+              academicSessionId: preferences.getInt('academic_session_id'),
+            ),
+          ),
+        );
+        break;
 
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => StudentAnnouncementScreen(
-        studentId: studentId,
-        subjectId: subject.id,
-        courseId: subject.courseId,
-        subjectName: subject.name,
-        courseName: subject.courseName,
-        academicSessionId: preferences.getInt('academic_session_id'),
-      ),
-    ),
-  );
-}
+      case StudentActivity.announcements:
+        final preferences = await SharedPreferences.getInstance();
+        final studentId = preferences.getInt('student_id');
+        if (studentId == null || !context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => StudentAnnouncementScreen(
+              studentId: studentId,
+              subjectId: subject.id,
+              courseId: subject.courseId,
+              subjectName: subject.name,
+              courseName: subject.courseName,
+              academicSessionId: preferences.getInt('academic_session_id'),
+            ),
+          ),
+        );
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,9 +115,9 @@ class _WorkspaceView extends StatelessWidget {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
-        title: const Text(
-          'Student Workspace',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        title: Text(
+          activity.title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
       ),
       body: BlocBuilder<StudentSubjectsBloc, StudentSubjectsState>(
@@ -127,7 +148,7 @@ class _WorkspaceView extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-                   if (state.subjects.isEmpty) {
+          if (state.subjects.isEmpty) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
@@ -167,9 +188,9 @@ class _WorkspaceView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Choose a subject to open its work area.',
-                        style: TextStyle(color: _muted, fontSize: 13),
+                      Text(
+                        'Select a subject to view ${activity.title.toLowerCase()}.',
+                        style: const TextStyle(color: _muted, fontSize: 13),
                       ),
                       const SizedBox(height: 14),
                       Wrap(
@@ -181,7 +202,7 @@ class _WorkspaceView extends StatelessWidget {
                               width: cardWidth,
                               child: _SubjectCard(
                                 subject: s,
-                                onTap: () => _openWorkArea(context, s),
+                                onTap: () => _openActivity(context, s),
                               ),
                             ),
                         ],
@@ -236,8 +257,11 @@ class _SubjectCard extends StatelessWidget {
                   color: _primary.withValues(alpha: 0.11),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(Icons.menu_book_outlined,
-                    color: _primary, size: 20),
+                child: const Icon(
+                  Icons.menu_book_outlined,
+                  color: _primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(height: 10),
               Text(

@@ -9,7 +9,7 @@ class ApiEndPoints {
   static const String confirmReset = '/auth/confirm-reset';
   static const String getProfile = '/adminuser/get-profile';
 
-  // Faculty dashboard : Attendance Mraking
+  // Faculty dashboard : Attendance Marking
   static const String academicSession = '/academicsession';
   static const String allotmentsAll = '/allotments/all';
   static const String attendanceSessionConfigAll =
@@ -36,10 +36,10 @@ class ApiEndPoints {
   static String qrStudents(int id) => '/qr-attendance/session/$id/students';
   static String qrClose(int id) => '/qr-attendance/session/$id/close';
 
-  //Lecture Overview
+  // Lecture Overview
   static const String dashboardSummary = '/api/teacher/dashboard-summary';
 
-  //Syllabus endpoints
+  // Syllabus endpoints
   static const String getFacultySubjectsByUser = '/teacher/subjects/by-user';
   static const String getUnitsBySubject = '/units';
   static const String createUnit = '/unit/create';
@@ -49,7 +49,7 @@ class ApiEndPoints {
   static const String updateTopic = '/topic/update';
   static const String getAllTopics = '/get-all-topics';
 
-  //Profile
+  // Profile
   static const String updateUser = '/admin/update';
   static const String changeProfile = '/auth/change-profile';
   static const String deleteProfile = '/delete-profile';
@@ -86,6 +86,11 @@ class ApiEndPoints {
   static String approveSubmissions(int assignmentId) =>
       '/api/assessment/approve/$assignmentId';
 
+  // Assignment submission (student)
+  static const String createSubmission = '/api/assessment/submission';
+  static String submissionAttachments(int id) =>
+      '/api/assessment/submission/$id/attachments';
+
   // Teaching Plan
   static const String teachingPlan = '/api/teaching-plan';
   static const String teachingPlanConflicts = '/api/teaching-plan/conflicts';
@@ -93,8 +98,11 @@ class ApiEndPoints {
       '/api/teaching-plan/allotment/$allotmentId';
   static String teachingPlanById(int planId) => '/api/teaching-plan/$planId';
   static const String teachingPlanBulkUpload = '/api/teaching-plan/bulk-upload';
+  // Student teaching plan (read-only)
+  static String studentTeachingPlan(int subjectId, String start, String end) =>
+      '/api/teaching-plan/student/$subjectId?start=$start&end=$end';
 
-  // Announcements (faculty)
+  // Announcements
   static const String announcements = '/api/announcements';
   static String announcementsForStudent(int studentId) =>
       '/api/announcements/student?studentId=$studentId';
@@ -102,6 +110,7 @@ class ApiEndPoints {
   static String announcementDownload(String fileName) =>
       '/api/announcements/download/$fileName';
 
+  // Student attendance
   static String studentAttendance(int studentId) =>
       '/attendance/student/$studentId';
 

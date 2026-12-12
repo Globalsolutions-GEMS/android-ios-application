@@ -19,10 +19,22 @@ class StudentMenuItem {
 const List<StudentMenuItem> studentMenuItems = [
   // E-learning module
   StudentMenuItem(
-    key: 'workspace',
-    title: 'Student Workspace',
+    key: 'assignments',
+    title: 'Assignments',
     module: 'E-learning',
-    icon: Icons.work_outline,
+    icon: Icons.assignment_outlined,
+  ),
+  StudentMenuItem(
+    key: 'teaching_plan',
+    title: 'Teaching Plan',
+    module: 'E-learning',
+    icon: Icons.menu_book_outlined,
+  ),
+  StudentMenuItem(
+    key: 'announcements',
+    title: 'Announcements',
+    module: 'E-learning',
+    icon: Icons.campaign_outlined,
   ),
 
   // Attendance module

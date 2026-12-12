@@ -726,6 +726,10 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
           lectureType: _selectedClassType!,
           defaultStatusId: defaultId,
           topicId: _effectiveTopic(state)!,
+                    subjectName: group.divisions.first.subjectName,
+          slotTime:
+              '${group.divisions.first.slotName} '
+              '(${group.divisions.first.fromTime} to ${group.divisions.first.toTime})',
           divisions: [
             for (final d in group.divisions)
               {
