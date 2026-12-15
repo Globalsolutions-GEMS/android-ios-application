@@ -81,25 +81,25 @@ class AppConfirmDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: compact ? 48 : 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: compact
-            ? const EdgeInsets.fromLTRB(20, 18, 20, 14)
+            ? const EdgeInsets.fromLTRB(16, 14, 16, 12)
             : const EdgeInsets.fromLTRB(22, 24, 22, 18),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              height: compact ? 48 : 64,
-              width: compact ? 48 : 64,
+              height: compact ? 40 : 64,
+              width: compact ? 40 : 64,
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: accent, size: compact ? 24 : 30),
+              child: Icon(icon, color: accent, size: compact ? 20 : 30),
             ),
-            SizedBox(height: compact ? 12 : 16),
+            SizedBox(height: compact ? 8 : 16),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -156,7 +156,7 @@ class AppConfirmDialog extends StatelessWidget {
                 ),
               ),
             ],
-            SizedBox(height: compact ? 14 : 20),
+            SizedBox(height: compact ? 12 : 20),
             Row(
               children: [
                 Expanded(
@@ -166,7 +166,7 @@ class AppConfirmDialog extends StatelessWidget {
                       foregroundColor: _ink,
                       side: const BorderSide(color: _border),
                       padding: EdgeInsets.symmetric(
-                        vertical: compact ? 11 : 13,
+                        vertical: compact ? 8 : 13,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -182,7 +182,7 @@ class AppConfirmDialog extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,
                       padding: EdgeInsets.symmetric(
-                        vertical: compact ? 11 : 13,
+                        vertical: compact ? 8 : 13,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

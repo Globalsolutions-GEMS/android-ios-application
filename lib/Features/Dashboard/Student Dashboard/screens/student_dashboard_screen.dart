@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/widgets/app_bottom_nav.dart';
-import 'package:erp_app/Core/widgets/app_drawer.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/qr_scan_screen.dart';
 
@@ -25,7 +24,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        drawer: const AppDrawer(),
         appBar: AppBar(
           title: const Text('Student Dashboard'),
           actions: [

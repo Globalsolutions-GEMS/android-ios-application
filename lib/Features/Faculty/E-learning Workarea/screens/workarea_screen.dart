@@ -7,27 +7,21 @@ class UserWorkAreaScreen extends StatelessWidget {
   const UserWorkAreaScreen({
     super.key,
     this.onCardTap,
+    this.items,
   });
 
   final ValueChanged<WorkAreaItem>? onCardTap;
+  final List<WorkAreaItem>? items; // custom cards (student uses this)
 
   static const List<WorkAreaItem> _items = [
     WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
-    WorkAreaItem('Tests & Exam', 'testcreation', Icons.school_outlined, Color(0xFF2878C7)),
-    WorkAreaItem('Question Bank', 'questionbank', Icons.storage_outlined, Color(0xFF0D9488)),
-    WorkAreaItem('Online Classes', 'onlineclass', Icons.videocam_outlined, Color(0xFFDB7C26)),
-    WorkAreaItem('Evaluations', 'evaluation', Icons.star_outline_rounded, Color(0xFFB7791F)),
-    WorkAreaItem('Gradebook', 'gradebook', Icons.bar_chart_rounded, Color(0xFF3976B9)),
     WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
     WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
-    WorkAreaItem('Discussion Forum', 'DiscussionForum', Icons.forum_outlined, Color(0xFF6B69C8)),
-    WorkAreaItem('Test Troubleshoot', 'TestTroubleShoot', Icons.fact_check_outlined, Color(0xFF4B8B55)),
-    WorkAreaItem('E Resources Upload', 'eResourcesUpload', Icons.file_upload_outlined, Color(0xFF327C9B)),
-    WorkAreaItem('Reports and Analytics', 'eReportsandanalytics', Icons.trending_up_rounded, Color(0xFF8A65B8)),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final list = items ?? _items;
     final width = MediaQuery.sizeOf(context).width;
     final crossAxisCount = width >= 900 ? 4 : width >= 600 ? 3 : 2;
 
@@ -73,13 +67,13 @@ class UserWorkAreaScreen extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final rowCount =
-                          (_items.length / crossAxisCount).ceil();
+                          (list.length / crossAxisCount).ceil();
                       return Column(
                         children: List.generate(rowCount, (rowIndex) {
                           final start = rowIndex * crossAxisCount;
                           final end =
-                              (start + crossAxisCount).clamp(0, _items.length);
-                          final rowItems = _items.sublist(start, end);
+                              (start + crossAxisCount).clamp(0, list.length);
+                          final rowItems = list.sublist(start, end);
                           return Padding(
                             padding: EdgeInsets.only(
                               bottom: rowIndex == rowCount - 1 ? 0 : 12,

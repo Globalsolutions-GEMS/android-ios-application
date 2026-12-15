@@ -2,6 +2,7 @@ import 'package:erp_app/Features/Login/Model/login_model.dart';
 import 'package:erp_app/api_manager/api_checker.dart';
 import 'package:erp_app/api_manager/api_client.dart';
 import 'package:erp_app/api_manager/api_endPoints.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
 class UserService {
@@ -31,4 +32,13 @@ class UserService {
 
     return LoginResponse.fromJson(response.body as Map<String, dynamic>);
   }
+
+  
+static Future<void> logout() async {
+  try {
+    await ApiClient().postAuthData(ApiEndPoints.logout);
+  } catch (_) {}
+  final preferences = await SharedPreferences.getInstance();
+  await preferences.clear();
+}
 }

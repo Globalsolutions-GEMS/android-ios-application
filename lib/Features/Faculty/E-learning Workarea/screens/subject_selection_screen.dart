@@ -136,6 +136,10 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
                 ? state.subjects
                 : const <WorkAreaSubject>[];
             final filtered = _filterSubjects(subjects);
+            final noActiveSession =
+                state is WorkAreaSubjectsLoaded && state.noActiveSession;
+            final activeSessionName =
+                state is WorkAreaSubjectsLoaded ? state.activeSessionName : null;
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -164,6 +168,13 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (noActiveSession)
+                            const _NoActiveSessionView()
+                          else ...[
+                          if (activeSessionName != null) ...[
+                            _ActiveSessionChip(name: activeSessionName),
+                            const SizedBox(height: 10),
+                          ],
                           _InstructionBanner(moduleName: widget.moduleName),
                           const SizedBox(height: 14),
                           _SearchField(
@@ -198,6 +209,7 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
                                 color: _muted,
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),
@@ -206,6 +218,77 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _ActiveSessionChip extends StatelessWidget {
+  final String name;
+  const _ActiveSessionChip({required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE7F1FF),
+        border: Border.all(color: const Color(0xFFB6D4FE)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.event_available_rounded,
+              size: 16, color: Color(0xFF084298)),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                style: const TextStyle(color: Color(0xFF084298), fontSize: 13),
+                children: [
+                  const TextSpan(text: 'Active Attendance Session: '),
+                  TextSpan(
+                    text: name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoActiveSessionView extends StatelessWidget {
+  const _NoActiveSessionView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3CD),
+        border: Border.all(color: const Color(0xFFFFE69C)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text.rich(
+        TextSpan(
+          style: TextStyle(color: Color(0xFF664D03), fontSize: 14, height: 1.4),
+          children: [
+            TextSpan(
+              text: 'No active attendance session is configured.\n',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            TextSpan(
+              text: 'Please set an active session from Attendance → '
+                  'Transaction → Configuration → Attendance Session Config.',
+            ),
+          ],
         ),
       ),
     );

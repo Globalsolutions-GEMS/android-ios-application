@@ -25,6 +25,7 @@ class WorkAreaSection {
 class FacultyAllotment {
   final int id;
   final int academicSessionId;
+  final int attendanceSessionId;
   final int courseId;
   final String courseName;
   final int programId;
@@ -45,6 +46,7 @@ class FacultyAllotment {
   const FacultyAllotment({
     required this.id,
     required this.academicSessionId,
+    required this.attendanceSessionId,
     required this.courseId,
     required this.courseName,
     required this.programId,
@@ -76,6 +78,7 @@ class FacultyAllotment {
     return FacultyAllotment(
       id: _toInt(json['id']),
       academicSessionId: _toInt(json['academicSessionId']),
+      attendanceSessionId: _toInt(json['attendanceSessionId']),
       courseId: _toInt(json['courseId']),
       courseName: json['courseName']?.toString() ?? '',
       programId: _toInt(json['programId']),
@@ -124,8 +127,6 @@ class WorkAreaSubject {
   });
 
   factory WorkAreaSubject.fromAllotment(FacultyAllotment allotment) {
-    final activeSections =
-        allotment.sections.where((section) => section.isActive).toList();
     return WorkAreaSubject(
       allotmentId: allotment.id,
       facultyUserId: allotment.teacherId,
@@ -137,9 +138,10 @@ class WorkAreaSubject {
           ? null
           : allotment.subjectCode.trim(),
       academicSessionId: allotment.academicSessionId,
-      sectionIds: activeSections.map((section) => section.id).toList(),
+      // Matches web: all sections of the allotment, active or not.
+      sectionIds: allotment.sections.map((section) => section.id).toList(),
       sectionNames:
-          activeSections.map((section) => section.name).toList(),
+          allotment.sections.map((section) => section.name).toList(),
     );
   }
 

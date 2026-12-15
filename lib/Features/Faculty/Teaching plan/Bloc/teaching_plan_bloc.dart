@@ -115,30 +115,39 @@ class TeachingPlanBloc extends Bloc<TeachingPlanEvent, TeachingPlanState> {
       selectedUnitId: event.unitId,
       topics: const [],
       topicsLoading: true,
+      clearMutationMessage: true,
     ));
 
-    try {
-      final response = await _apiClient.getData(
-        '${ApiEndPoints.getTopicsByUnit}?unitId=${event.unitId}',
-      );
-      final error = ApiChecker.checkApi(response);
-      if (error != null) {
-        emit(current.copyWith(topicsLoading: false));
-        return;
-      }
-      final topics = _extractList(response.body)
-          .whereType<Map>()
-          .map((item) =>
-              TeachingPlanTopic.fromJson(Map<String, dynamic>.from(item)))
-          .where((topic) => topic.id > 0 && topic.topicName.trim().isNotEmpty)
-          .toList();
-      emit(current.copyWith(
-        topics: List.unmodifiable(topics),
-        topicsLoading: false,
-      ));
-    } catch (_) {
-      emit(current.copyWith(topicsLoading: false));
-    }
+   try {
+  final response = await _apiClient.getData(
+    '${ApiEndPoints.getTopicsByUnit}?unitId=${event.unitId}',
+  );
+  final error = ApiChecker.checkApi(response);
+  if (error != null) {
+    emit(current.copyWith(
+      selectedUnitId: event.unitId,
+      topicsLoading: false,
+    ));
+    return;
+  }
+  final topics = _extractList(response.body)
+      .whereType<Map>()
+      .map((item) =>
+          TeachingPlanTopic.fromJson(Map<String, dynamic>.from(item)))
+      .where((topic) => topic.id > 0 && topic.topicName.trim().isNotEmpty)
+      .toList();
+  emit(current.copyWith(
+    selectedUnitId: event.unitId,
+    topics: List.unmodifiable(topics),
+    topicsLoading: false,
+    clearMutationMessage: true,
+  ));
+} catch (_) {
+  emit(current.copyWith(
+    selectedUnitId: event.unitId,
+    topicsLoading: false,
+  ));
+}
   }
 
   Future<void> _onCreate(

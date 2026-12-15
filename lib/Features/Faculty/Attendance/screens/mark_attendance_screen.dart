@@ -9,6 +9,9 @@ import 'package:erp_app/Features/Faculty/Attendance/model/mark_attendance_model.
 import 'package:erp_app/Features/Faculty/Attendance/screens/qr_display_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:erp_app/Core/widgets/app_dialog.dart';
+import 'package:erp_app/api_manager/api_client.dart';
+import 'package:erp_app/api_manager/api_endPoints.dart';
 
 class MarkAttendanceScreen extends StatelessWidget {
   const MarkAttendanceScreen({super.key});
@@ -36,6 +39,7 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
   static const Color _grey = Color(0xFF64748B);
   static const Color _border = Color(0xFFD5DAE5);
   static const Color _red = Color(0xFFDC2626);
+  static const Color _green = Color(0xFF16A34A);
 
   // Space between form fields
   static const double _gap = 12;
@@ -58,23 +62,42 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
   final Map<int, int> _studentStatuses = {}; // studentId -> statusId
   final Map<String, String> _errors = {};
 
+  // Last confirmed attendance: status name -> count (for the popup)
+  Map<String, int> _summary = {};
+
+  // Running QR session started from this screen (closed when leaving the module)
+  int? _activeQrId;
+
+  @override
+  void dispose() {
+    final id = _activeQrId;
+    if (id != null) {
+      () async {
+        try {
+          await ApiClient().postAuthData(ApiEndPoints.qrClose(id));
+        } catch (_) {}
+      }();
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFEEF0F6),
       appBar: AppBar(
-  title: const Text(
-    'Mark Attendance',
-    style: TextStyle(fontWeight: FontWeight.w600),
-  ),
-  backgroundColor: Colors.white,
+        title: const Text(
+          'Mark Attendance',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         foregroundColor: Colors.black,
-  actions: [
-    QuickLinkBookmarkButton(
-      menuUniqueId: menuIdOf('Attendance', 'Mark Attendance'),
-    ),
-  ],
+        actions: [
+          QuickLinkBookmarkButton(
+            menuUniqueId: menuIdOf('Attendance', 'Mark Attendance'),
+          ),
+        ],
       ),
       body: BlocConsumer<MarkAttendanceBloc, MarkAttendanceState>(
         // Fires once when a submit result arrives
@@ -90,6 +113,7 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
               _selectedStudents.clear();
               _studentStatuses.clear();
             });
+            _showSummaryDialog();
           }
         },
         builder: (context, state) {
@@ -667,6 +691,9 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
       studentStatuses[id] = status;
     }
 
+    // Keep the result for the popup shown after a successful submit
+    _summary = _buildSummary(state, studentStatuses);
+
     bloc.add(
       MarkAttendanceSubmitRequested(
         group: state.groups[_selectedGroupIndex!],
@@ -680,7 +707,7 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
   }
 
   // Opens the QR screen with the same form values (students scan to get the default status)
-  void _onGenerateQr() {
+  Future<void> _onGenerateQr() async {
     final state = context.read<MarkAttendanceBloc>().state;
     if (state.submitting || !_validate(state)) return;
 
@@ -691,14 +718,18 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
     }
 
     final group = state.groups[_selectedGroupIndex!];
-    Navigator.of(context).push(
-      MaterialPageRoute(
+    final sessionId = await Navigator.of(context).push<int>(
+      MaterialPageRoute<int>(
         builder: (_) => QrDisplayScreen(
           sessionId: _selectedSessionId!,
           date: _formatDate(_selectedDate!),
           lectureType: _selectedClassType!,
           defaultStatusId: defaultId,
           topicId: _effectiveTopic(state)!,
+                    subjectName: group.divisions.first.subjectName,
+          slotTime:
+              '${group.divisions.first.slotName} '
+              '(${group.divisions.first.fromTime} to ${group.divisions.first.toTime})',
           divisions: [
             for (final d in group.divisions)
               {
@@ -710,6 +741,8 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
         ),
       ),
     );
+    // null means the QR was stopped, nothing to close later
+    _activeQrId = sessionId;
   }
 
   void _onCancel() {
@@ -729,6 +762,68 @@ class _MarkAttendanceViewState extends State<_MarkAttendanceView> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(AppTheme.showThemedSnackBar(context, message));
+  }
+
+  // ---------- Result popup ----------
+
+  // Count of ALL marked students (old + just confirmed), by status name
+  Map<String, int> _buildSummary(
+    MarkAttendanceState state,
+    Map<int, int> newStatuses,
+  ) {
+    final statusNames = {for (final s in state.statuses) s.id: s.name};
+    final result = <String, int>{};
+    for (final student in state.students) {
+      final statusId =
+          newStatuses[student.id] ?? state.markedStatuses[student.id];
+      if (statusId == null) continue;
+      final name = statusNames[statusId] ?? 'Other';
+      result[name] = (result[name] ?? 0) + 1;
+    }
+    return result;
+  }
+
+  void _showSummaryDialog() {
+    if (_summary.isEmpty) return;
+
+    // Count of a status by name (0 if none)
+    int countOf(String name) => _summary.entries
+        .where((e) => e.key.toLowerCase() == name)
+        .fold<int>(0, (a, e) => a + e.value);
+
+    // Any other status (e.g. Late), shown only if used
+    final others = _summary.entries.where((e) {
+      final n = e.key.toLowerCase();
+      return n != 'present' && n != 'absent';
+    });
+    final total = _summary.values.fold<int>(0, (a, b) => a + b);
+
+    AppDialog.show(
+      context,
+      title: 'Attendance Marked',
+      message: '$total student(s) marked',
+      stats: [
+        AppDialogStat(
+          label: 'Present',
+          count: countOf('present'),
+          color: _green,
+          icon: Icons.check_circle_outline,
+        ),
+        AppDialogStat(
+          label: 'Absent',
+          count: countOf('absent'),
+          color: _red,
+          icon: Icons.cancel_outlined,
+        ),
+        for (final e in others)
+          AppDialogStat(
+            label: e.key,
+            count: e.value,
+            color: _primary,
+            icon: Icons.info_outline,
+          ),
+      ],
+    );
   }
 
   // ---------- Small UI helpers ----------
