@@ -12,12 +12,13 @@ import 'student_assignment_submit_state.dart';
 class StudentAssignmentSubmitBloc
     extends Bloc<StudentAssignmentSubmitEvent, StudentAssignmentSubmitState> {
   StudentAssignmentSubmitBloc({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient(),
-        super(const StudentAssignmentSubmitInitial()) {
+    : _apiClient = apiClient ?? ApiClient(),
+      super(const StudentAssignmentSubmitInitial()) {
     on<SubmitStudentAssignment>(_onSubmit);
   }
 
   final ApiClient _apiClient;
+  int? _submissionId;
 
   Future<void> _onSubmit(
     SubmitStudentAssignment event,
@@ -25,9 +26,11 @@ class StudentAssignmentSubmitBloc
   ) async {
     final a = event.assignment;
     if (a.isExpired) {
-      emit(const StudentAssignmentSubmitFailed(
-        'Due date has passed. You cannot submit this assignment.',
-      ));
+      emit(
+        const StudentAssignmentSubmitFailed(
+          'Due date has passed. You cannot submit this assignment.',
+        ),
+      );
       return;
     }
 
@@ -36,36 +39,44 @@ class StudentAssignmentSubmitBloc
       final preferences = await SharedPreferences.getInstance();
       final studentId = preferences.getInt('student_id');
       if (studentId == null) {
-        emit(const StudentAssignmentSubmitFailed(
-          'Student details not found. Please login again.',
-        ));
+        emit(
+          const StudentAssignmentSubmitFailed(
+            'Student details not found. Please login again.',
+          ),
+        );
         return;
       }
 
-      // Step 1: create submission (response body is the submission id)
-      final created = await _apiClient.postData(
-        ApiEndPoints.createSubmission,
-        authenticated: true,
-        body: {
-          'assignmentId': a.assignmentId,
-          'studentAdmissionId': studentId,
-          'textAnswer': event.answer,
-          'subjectTeacherAllotmentId': a.allotmentId,
-        },
-      );
-      final error = ApiChecker.checkApi(created);
-      if (error != null) {
-        emit(StudentAssignmentSubmitFailed(error));
-        return;
-      }
-      final submissionId = created.body is num
-          ? (created.body as num).toInt()
-          : int.tryParse(created.bodyString.trim());
+      // Step 1: create submission only once
+      var submissionId = _submissionId;
       if (submissionId == null) {
-        emit(const StudentAssignmentSubmitFailed('Failed to submit assignment.'));
-        return;
+        final created = await _apiClient.postData(
+          ApiEndPoints.createSubmission,
+          authenticated: true,
+          body: {
+            'assignmentId': a.assignmentId,
+            'studentAdmissionId': studentId,
+            'textAnswer': event.answer,
+            'subjectTeacherAllotmentId': a.allotmentId,
+          },
+        );
+        final error = ApiChecker.checkApi(created);
+        if (error != null) {
+          emit(StudentAssignmentSubmitFailed(error));
+          return;
+        }
+        submissionId =
+            created.body is num
+                ? (created.body as num).toInt()
+                : int.tryParse(created.bodyString.trim());
+        if (submissionId == null) {
+          emit(
+            const StudentAssignmentSubmitFailed('Failed to submit assignment.'),
+          );
+          return;
+        }
+        _submissionId = submissionId;
       }
-
       // Step 2: upload the file (only when one is chosen)
       if (event.file != null) {
         final uploaded = await _apiClient.uploadFile(
@@ -76,7 +87,7 @@ class StudentAssignmentSubmitBloc
         );
         final uploadError = ApiChecker.checkApi(uploaded);
         if (uploadError != null) {
-          emit(StudentAssignmentSubmitFailed(uploadError));
+          emit(const StudentAssignmentSubmitFailed('Failed to upload file'));
           return;
         }
       }

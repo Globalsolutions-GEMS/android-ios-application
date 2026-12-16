@@ -37,10 +37,12 @@ class AssignmentStudent {
     );
   }
 
-  String get fullName => [firstName, middleName, surname]
-      .where((part) => part.trim().isNotEmpty)
-      .join(' ')
-      .trim();
+  String get fullName =>
+      [
+        firstName,
+        middleName,
+        surname,
+      ].where((part) => part.trim().isNotEmpty).join(' ').trim();
 }
 
 /// Row of /prefrenceselectionfinalall: which student took which subject.
@@ -111,13 +113,17 @@ class FacultyAssignment {
       dueDate: DateTime.tryParse(json['dateOfSubmission']?.toString() ?? ''),
       submission: (json['submission']?.toString() ?? '').toLowerCase(),
       studentIds: ids is List ? ids.map(_toInt).toList() : <int>[],
-      students: admissions is List
-          ? admissions
-              .whereType<Map>()
-              .map((e) =>
-                  AssignmentStudent.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
-          : <AssignmentStudent>[],
+      students:
+          admissions is List
+              ? admissions
+                  .whereType<Map>()
+                  .map(
+                    (e) => AssignmentStudent.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList()
+              : <AssignmentStudent>[],
       isPublish: json['isPublish'] is bool ? json['isPublish'] as bool : null,
       allotmentId: _toInt(json['subjectTeacherAllotmentId']),
       academicSessionId: sessionId == null ? null : _toInt(sessionId),
@@ -146,7 +152,13 @@ class FacultyAssignment {
 
   bool get isPublished => isPublish == true;
   bool get isOffline => submission == 'offline';
-  bool get isExpired => dueDate != null && dueDate!.isBefore(DateTime.now());
+  bool get isExpired {
+    if (dueDate == null) return false;
+    final due = dueDate!.toLocal();
+    // Valid till end of the due date
+    final end = DateTime(due.year, due.month, due.day + 1);
+    return !DateTime.now().isBefore(end);
+  }
 }
 
 /// Body for create / update assignment (sent as `assignmentRequest`).
@@ -172,20 +184,21 @@ class AssignmentRequest {
   });
 
   Map<String, dynamic> toJson() => {
-        'assignmentTitle': title,
-        'description': description,
-        'assignmentMarks': marks,
-        'dateOfSubmission': _apiDateTime(dueDate),
-        'submission': submission,
-        'subjectId': subjectId,
-        'hoursReq': null,
-        'lastTime': null,
-        'documentCompulsion': false,
-        'isPublish': false,
-        'studentIds': studentIds,
-        'subjectTeacherAllotmentId': allotmentId,
-      };
+    'assignmentTitle': title,
+    'description': description,
+    'assignmentMarks': marks,
+    'dateOfSubmission': _apiDateTime(dueDate),
+    'submission': submission,
+    'subjectId': subjectId,
+    'hoursReq': null,
+    'lastTime': null,
+    'documentCompulsion': false,
+    'isPublish': false,
+    'studentIds': studentIds,
+    'subjectTeacherAllotmentId': allotmentId,
+  };
 }
+
 /// Row of GET /api/assessment/submissions/{assignmentId}.
 class AssignmentSubmission {
   final int submissionId;
@@ -231,6 +244,7 @@ class AssignmentSubmission {
     );
   }
 }
+
 /// yyyy-MM-ddTHH:mm:00 (same format as the web app).
 String _apiDateTime(DateTime d) {
   String two(int n) => n.toString().padLeft(2, '0');

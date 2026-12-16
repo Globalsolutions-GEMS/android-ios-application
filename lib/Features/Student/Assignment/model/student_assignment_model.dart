@@ -27,7 +27,13 @@ class StudentAssignment {
   final String? attachmentName;
 
   bool get isOnline => submission == 'online';
-  bool get isExpired => dueDate != null && DateTime.now().isAfter(dueDate!);
+  bool get isExpired {
+    if (dueDate == null) return false;
+    final due = dueDate!.toLocal();
+    // Valid till end of the due date
+    final end = DateTime(due.year, due.month, due.day + 1);
+    return !DateTime.now().isBefore(end);
+  }
 
   factory StudentAssignment.fromJson(Map<String, dynamic> json) {
     int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
