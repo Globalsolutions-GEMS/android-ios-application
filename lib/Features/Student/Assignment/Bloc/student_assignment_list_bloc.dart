@@ -86,9 +86,12 @@ class StudentAssignmentListBloc
           final error = ApiChecker.checkApi(res);
           if (error != null) throw error;
           if (res.body is List) {
-            final mine = (res.body as List).whereType<Map>().any(
-              (s) => s['studentId']?.toString() == studentId.toString(),
-            );
+            // Online submission without a file is incomplete
+            final mine = (res.body as List).whereType<Map>().any((s) {
+              final files = s['attachments'];
+              return s['studentId']?.toString() == studentId.toString() &&
+                  (!a.isOnline || (files is List && files.isNotEmpty));
+            });
             if (mine) submitted.add(a.assignmentId);
           }
         }),

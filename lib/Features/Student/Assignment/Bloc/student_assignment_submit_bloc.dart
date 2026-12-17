@@ -18,7 +18,6 @@ class StudentAssignmentSubmitBloc
   }
 
   final ApiClient _apiClient;
-  int? _submissionId;
 
   Future<void> _onSubmit(
     SubmitStudentAssignment event,
@@ -47,8 +46,26 @@ class StudentAssignmentSubmitBloc
         return;
       }
 
-      // Step 1: create submission only once
-      var submissionId = _submissionId;
+      // Step 1: reuse the existing submission (works after app restart)
+      final existing = await _apiClient.getData(
+        ApiEndPoints.assessmentSubmissions(a.assignmentId),
+      );
+      final lookupError = ApiChecker.checkApi(existing);
+      if (lookupError != null) {
+        emit(StudentAssignmentSubmitFailed(lookupError));
+        return;
+      }
+      int? submissionId;
+      if (existing.body is List) {
+        for (final s in (existing.body as List).whereType<Map>()) {
+          if (s['studentId']?.toString() == '$studentId') {
+            submissionId = int.tryParse('${s['submissionId']}');
+            break;
+          }
+        }
+      }
+
+      // Create only when there is no submission yet
       if (submissionId == null) {
         final created = await _apiClient.postData(
           ApiEndPoints.createSubmission,
@@ -75,7 +92,6 @@ class StudentAssignmentSubmitBloc
           );
           return;
         }
-        _submissionId = submissionId;
       }
       // Step 2: upload the file (only when one is chosen)
       if (event.file != null) {

@@ -131,11 +131,20 @@ class MarkAttendanceBloc
         return;
       }
 
-      // Same filters as the web
-      // Attendance session already belongs to one academic session
+      // Academic session of the selected attendance session
+      int? academicSessionId;
+      for (final s in (state as MarkAttendanceLoaded).sessions) {
+        if (s.id == event.sessionId) academicSessionId = s.academicSessionId;
+      }
+
       final items =
           _parseList(response.body, TimetableItemModel.fromJson)
-              .where((item) => item.attendanceSessionId == event.sessionId)
+              .where(
+                (item) =>
+                    item.attendanceSessionId == event.sessionId &&
+                    (academicSessionId == null ||
+                        item.academicSessionId == academicSessionId),
+              )
               .toList();
 
       _update(

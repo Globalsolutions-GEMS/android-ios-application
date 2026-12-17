@@ -116,8 +116,8 @@ class WorkAreaSubjectBloc
     }
   }
 
-  /// GET /api/attendance-session-config/all -> the config with
-  /// `isActive == true`, or null when none is active (or the call fails).
+  /// Active config, or null when none. Throws when the API call fails.
+  /// Backend returns configs of the logged-in institute only.
   Future<Map<String, dynamic>?> _fetchActiveAttendanceConfig() async {
     final response = await _apiClient.getData(
       ApiEndPoints.attendanceSessionConfigAll,

@@ -29,10 +29,12 @@ class StudentAssignment {
   bool get isOnline => submission == 'online';
   bool get isExpired {
     if (dueDate == null) return false;
-    final due = dueDate!.toLocal();
-    // Valid till end of the due date
-    final end = DateTime(due.year, due.month, due.day + 1);
-    return !DateTime.now().isBefore(end);
+    var end = dueDate!.toLocal();
+    // No time given: valid till end of that day
+    if (end.hour == 0 && end.minute == 0) {
+      end = DateTime(end.year, end.month, end.day + 1);
+    }
+    return DateTime.now().isAfter(end);
   }
 
   factory StudentAssignment.fromJson(Map<String, dynamic> json) {

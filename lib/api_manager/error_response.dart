@@ -49,7 +49,7 @@ class LoginErrorHandler {
 
     // Server error (500): web always treats this as a wrong password
     if (statusCode == 500) {
-      return 'Login failed. Please check your password or try again later.';
+      return 'Server error. Please try again later.';
     }
 
     // Network error (statusCode 1 from ApiClient)

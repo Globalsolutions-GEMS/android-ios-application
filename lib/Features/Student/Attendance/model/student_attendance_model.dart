@@ -24,7 +24,8 @@ class StudentAttendanceData {
     int? studentSessionId,
     int? courseId,
   }) {
-    final byDate = <DateTime, StudentAttendanceRow>{};
+    final byKey = <String, StudentAttendanceRow>{};
+    final bySchedule = <dynamic, StudentAttendanceRow>{};
     final slotNames = <String>{};
 
     for (final record in list) {
@@ -63,10 +64,19 @@ class StudentAttendanceData {
           student?['rollNumber'] ??
           student?['admissionRollNo'] ??
           '—';
-      final row = byDate.putIfAbsent(
-        date,
-        () => StudentAttendanceRow(date, '$rollNo'),
-      );
+      // Never overwrite a different lecture in the same date and slot
+      var row = bySchedule[schedule['id']];
+      if (row == null) {
+        var n = 0;
+        while (byKey['$date|$n']?.slots.containsKey(slot) ?? false) {
+          n++;
+        }
+        row = byKey.putIfAbsent(
+          '$date|$n',
+          () => StudentAttendanceRow(date, '$rollNo'),
+        );
+        bySchedule[schedule['id']] = row;
+      }
 
       final points = record['attendanceStatus']?['points'];
       row.slots[slot] = points == 1 ? 'P' : (points == 0 ? 'A' : 'NM');
@@ -78,7 +88,7 @@ class StudentAttendanceData {
     return StudentAttendanceData(
       slotNames:
           slotNames.toList()..sort((a, b) => number(a).compareTo(number(b))),
-      rows: byDate.values.toList()..sort((a, b) => a.date.compareTo(b.date)),
+      rows: byKey.values.toList()..sort((a, b) => a.date.compareTo(b.date)),
     );
   }
 }
