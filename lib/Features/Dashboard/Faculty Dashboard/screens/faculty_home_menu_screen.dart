@@ -7,12 +7,12 @@ import 'package:erp_app/Features/Dashboard/Faculty Dashboard/screens/faculty_das
 import 'package:erp_app/Features/Faculty/Attendance/screens/mark_attendance_screen.dart';
 import 'package:erp_app/Features/Faculty/Syllabus Upload/screens/create_syllabus_screen.dart';
 import 'package:erp_app/Features/Faculty/E-learning Workarea/screens/workarea_screen.dart';
-import 'package:erp_app/api_manager/api_client.dart';
-import 'package:erp_app/api_manager/api_endPoints.dart';
 import 'package:erp_app/Features/Faculty/E-learning Workarea/screens/subject_selection_screen.dart';
 import 'package:erp_app/Features/Faculty/Assignment/screens/assignment_list_screen.dart';
 import 'package:erp_app/Features/Faculty/Teaching plan/screens/teaching_plan_screen.dart';
 import 'package:erp_app/Features/Faculty/Announcement/screens/announcement_list_screen.dart';
+import 'package:erp_app/api_manager/api_client.dart';
+import 'package:erp_app/api_manager/api_endPoints.dart';
 
 enum FacultyMenuItem {
   dashboard,
@@ -52,10 +52,8 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
   List<MobileMenuItem> _dynamicMenuItems = [];
   bool _isLoadingMenu = true;
   bool _menuLoadError = false;
-  final Set<String> _expandedModules = {}; // Track which modules are expanded
-
   final ApiClient _apiClient = ApiClient();
-
+  final Set<String> _expandedModules = {}; // Track which modules are expanded
   @override
   void initState() {
     super.initState();
@@ -76,112 +74,101 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
     await _loadDynamicMenu();
   }
 
-  Future<void> _loadDynamicMenu() async {
-    final preferences = await SharedPreferences.getInstance();
-    final roleId = preferences.getInt('role_id');
-    final instituteId = preferences.getInt('institute_id');
+// Menu is static: show only implemented modules
+Future<void> _loadDynamicMenu() async {
+  final preferences = await SharedPreferences.getInstance();
+  final roleId = preferences.getInt('role_id');
+  final instituteId = preferences.getInt('institute_id');
 
-    // Default to empty if roleId or instituteId is missing
-    if (roleId == null || instituteId == null) {
-      setState(() {
-        _dynamicMenuItems = [];        _isLoadingMenu = false;
-        _menuLoadError = true;
-      });
-      return;
-    }
-
-    // Super Admin (roleId == 1) sees ALL items (no whitelist)
-    if (roleId == 1) {
-      setState(() {
-        _dynamicMenuItems = mobileMenuItems;
-        _isLoadingMenu = false;
-      });
-      return;
-    }
-
-    try {
-      // Fetch role menus and institute modules in parallel
-      final menusResponse = await _apiClient.getData(
-        ApiEndPoints.roleMenus(roleId),
-      );
-      final modulesResponse = await _apiClient.getData(
-        ApiEndPoints.instituteModules(instituteId),
-      );
-
-      // Extract allowed menu IDs
-      final allowedMenuIds = <int>{};
-      if (menusResponse.isSuccess && menusResponse.body is List) {
-        for (final item in menusResponse.body as List) {
-          if (item is Map<String, dynamic>) {
-            final dashboardMenu = item['dashboardMenu'];
-            if (dashboardMenu is Map<String, dynamic>) {
-              final menuUniqueId = dashboardMenu['menuUniqueId'];
-              if (menuUniqueId is int) {
-                allowedMenuIds.add(menuUniqueId);
-              }
-            }
-          }
-        }
-      }
-
-    // Extract enabled modules (flatten arrays from response)
-      final enabledModules = <String>{};
-      if (modulesResponse.isSuccess && modulesResponse.body is List) {
-        for (final item in modulesResponse.body as List) {
-          if (item is Map<String, dynamic>) {
-            final menuTitles = item['menuTitles'];
-            if (menuTitles is List) {
-              for (final title in menuTitles) {
-                if (title is String && title != 'Unknown Module') {
-                  enabledModules.add(title);
-                }
-              }
-            }
-          }
-        }
-      }
-      // Check if module data is valid (not empty and not just "Unknown Module")
-      final hasValidModuleData = enabledModules.isNotEmpty;
-
-      // Get ALL items from master config (no whitelist - matches web logic)
-      // Filter by role permissions + institute modules (if module data is valid)
-      final filteredItems = mobileMenuItems.where((item) {
-        final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
-        // If module data is invalid/empty, skip module check (fallback to role permissions only)
-        final isModuleEnabled = hasValidModuleData ? enabledModules.contains(item.module) : true;
-        return isRoleAllowed && isModuleEnabled;
-      }).toList();
-      // Cache filtered action IDs for offline/error scenarios
-      final filteredIds = filteredItems.map((a) => a.menuUniqueId.toString()).toList();
-      await preferences.setStringList('cached_menu_ids', filteredIds);
-
-      setState(() {
-        _dynamicMenuItems = filteredItems;
-        _isLoadingMenu = false;
-        _menuLoadError = false;
-      });
-    } catch (e) {
-      // On error, try to use cached permissions
-      final cachedIds = preferences.getStringList('cached_menu_ids');
-      if (cachedIds != null && cachedIds.isNotEmpty) {
-        final cachedItems = mobileMenuItems.where((item) {
-          return cachedIds.contains(item.menuUniqueId.toString());
-        }).toList();
-        setState(() {
-          _dynamicMenuItems = cachedItems;
-          _isLoadingMenu = false;
-          _menuLoadError = true;
-        });
-      } else {
-        // No cache available - show empty with retry option
-        setState(() {
-          _dynamicMenuItems = [];
-          _isLoadingMenu = false;
-          _menuLoadError = true;
-        });
-      }
-    }
+  if (roleId == null || instituteId == null) {
+    setState(() {
+      _dynamicMenuItems = [];
+      _isLoadingMenu = false;
+      _menuLoadError = true;
+    });
+    return;
   }
+
+  // Super Admin sees all implemented items
+  if (roleId == 1) {
+    setState(() {
+      _dynamicMenuItems = mobileMenuItems;
+      _isLoadingMenu = false;
+    });
+    return;
+  }
+
+  try {
+    final menusResponse = await _apiClient.getData(ApiEndPoints.roleMenus(roleId));
+    final modulesResponse =
+        await _apiClient.getData(ApiEndPoints.instituteModules(instituteId));
+
+    // Allowed menu ids from backend
+    final allowedMenuIds = <int>{};
+    if (menusResponse.isSuccess && menusResponse.body is List) {
+      for (final item in menusResponse.body as List) {
+        if (item is Map<String, dynamic>) {
+          final dashboardMenu = item['dashboardMenu'];
+          if (dashboardMenu is Map<String, dynamic>) {
+            final menuUniqueId = dashboardMenu['menuUniqueId'];
+            if (menuUniqueId is int) allowedMenuIds.add(menuUniqueId);
+          }
+        }
+      }
+    }
+
+    // Enabled modules for the institute
+    final enabledModules = <String>{};
+    if (modulesResponse.isSuccess && modulesResponse.body is List) {
+      for (final item in modulesResponse.body as List) {
+        if (item is Map<String, dynamic>) {
+          final menuTitles = item['menuTitles'];
+          if (menuTitles is List) {
+            for (final title in menuTitles) {
+              if (title is String && title != 'Unknown Module') {
+                enabledModules.add(title);
+              }
+            }
+          }
+        }
+      }
+    }
+    final hasValidModuleData = enabledModules.isNotEmpty;
+
+    // Show only implemented items that backend allows
+    final filteredItems = mobileMenuItems.where((item) {
+      final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
+      final isModuleEnabled =
+          hasValidModuleData ? enabledModules.contains(item.module) : true;
+      return isRoleAllowed && isModuleEnabled;
+    }).toList();
+
+    // Cache ids for error scenarios
+    await preferences.setStringList(
+      'cached_menu_ids',
+      filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
+    );
+
+    setState(() {
+      _dynamicMenuItems = filteredItems;
+      _isLoadingMenu = false;
+      _menuLoadError = false;
+    });
+  } catch (e) {
+    // Fall back to cached ids
+    final cachedIds = preferences.getStringList('cached_menu_ids');
+    final cachedItems = (cachedIds == null || cachedIds.isEmpty)
+        ? <MobileMenuItem>[]
+        : mobileMenuItems
+            .where((i) => cachedIds.contains(i.menuUniqueId.toString()))
+            .toList();
+    setState(() {
+      _dynamicMenuItems = cachedItems;
+      _isLoadingMenu = false;
+      _menuLoadError = true;
+    });
+  }
+}
 
   Future<void> _retryLoadMenu() async {
     setState(() {

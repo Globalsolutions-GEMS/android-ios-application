@@ -47,9 +47,9 @@ class LoginErrorHandler {
       return 'Invalid login ID or password.';
     }
 
-    // Incorrect password (500)
-    if (statusCode == 500 && message.contains('password')) {
-      return 'Incorrect password. Please try again.';
+    // Server error (500): web always treats this as a wrong password
+    if (statusCode == 500) {
+      return 'Server error. Please try again later.';
     }
 
     // Network error (statusCode 1 from ApiClient)
@@ -57,8 +57,8 @@ class LoginErrorHandler {
       return 'Network error. Please check your connection.';
     }
 
-    // Other server/API failure - use backend message if available
-    if (error.message.isNotEmpty) {
+    // Like web, use the backend message only when it comes in a JSON body
+    if (error.body is Map && error.message.isNotEmpty) {
       return error.message;
     }
 

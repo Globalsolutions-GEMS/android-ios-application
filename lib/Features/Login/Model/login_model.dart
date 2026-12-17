@@ -66,6 +66,9 @@ class LoginResponse {
     this.userName,
     this.lastLoginTime,
     this.institute,
+    this.studentId,
+    this.courseId,
+    this.academicSessionId,
   });
 
   final int statusCode;
@@ -78,6 +81,9 @@ class LoginResponse {
   final String?
   lastLoginTime; // ourUsers.lastLoginTime or lastLoginTime from root
   final InstituteModel? institute; // ourUsers.institute or institute from root
+  final int? studentId; // ourUsers.student.id
+  final int? courseId; // ourUsers.student.course.id
+  final int? academicSessionId; // ourUsers.student.academicSession.id
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     try {
@@ -94,6 +100,9 @@ class LoginResponse {
         userName: _readUserName(json),
         lastLoginTime: _readLastLoginTime(json),
         institute: _readInstitute(json),
+        studentId: _readStudentInt(json, ['id']),
+        courseId: _readStudentInt(json, ['course', 'id']),
+        academicSessionId: _readStudentInt(json, ['academicSession', 'id']),
       );
     } catch (e) {
       print('Error parsing LoginResponse: $e');
@@ -107,6 +116,16 @@ class LoginResponse {
     final raw = user is Map<String, dynamic> ? user['id'] : json['userId'];
     return raw is num ? raw.toInt() : null;
   }
+
+  // Reads a number from ourUsers.student using a key path
+static int? _readStudentInt(Map<String, dynamic> json, List<String> path) {
+  final user = json['ourUsers'];
+  dynamic value = user is Map<String, dynamic> ? user['student'] : null;
+  for (final key in path) {
+    value = value is Map<String, dynamic> ? value[key] : null;
+  }
+  return value is num ? value.toInt() : null;
+}
 
   static String? _readUserName(Map<String, dynamic> json) {
     final user = json['ourUsers'];

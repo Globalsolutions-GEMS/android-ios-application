@@ -107,10 +107,6 @@ class _AnnouncementListScreenState extends State<AnnouncementListScreen> {
   }
 
   void _onEdit(AnnouncementItem a) {
-    if (a.isExpired) {
-      _snack('Validity date expired – you cannot edit', error: true);
-      return;
-    }
     _openForm(a);
   }
 
@@ -407,48 +403,26 @@ class _AnnouncementCard extends StatelessWidget {
             children: [
               Expanded(child: _attachmentRow(expired)),
               const SizedBox(width: 8),
-              expired
-                  ? FilledButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.warning_amber_rounded, size: 16),
-                      label: const Text('Expired'),
-                      style: FilledButton.styleFrom(
-                        disabledBackgroundColor:
-                            _red.withValues(alpha: 0.12),
-                        disabledForegroundColor: _red,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    )
-                  : OutlinedButton.icon(
-                      onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _ink,
-                        side: const BorderSide(color: _border),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
+              OutlinedButton.icon(
+                onPressed: expired ? null : onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Edit'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: expired ? _muted : _ink,
+                  side: BorderSide(color: expired ? _border : _border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
             ],
           ),
         ],
@@ -460,39 +434,41 @@ class _AnnouncementCard extends StatelessWidget {
     if (!item.hasAttachment) {
       return const _Info(Icons.attach_file_rounded, 'No attachment');
     }
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 2, 2, 2),
-      decoration: BoxDecoration(
-        color: _page,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.insert_drive_file_outlined,
-            size: 16,
-            color: expired ? _muted : _primary,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              item.attachmentName!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: expired ? _muted : _ink,
-                fontSize: 12.5,
+    return InkWell(
+      onTap: expired ? null : onDownload,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: _page,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.insert_drive_file_outlined,
+              size: 16,
+              color: expired ? _muted : _primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                item.attachmentName!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: expired ? _muted : _ink,
+                  fontSize: 12.5,
+                ),
               ),
             ),
-          ),
-          IconButton(
-            tooltip: expired ? 'Expired' : 'Download',
-            // expired = download disabled (same as web)
-            onPressed: expired ? null : onDownload,
-            icon: const Icon(Icons.download_rounded, size: 20),
-            color: _primary,
-          ),
-        ],
+            Icon(
+              Icons.download_rounded,
+              size: 20,
+              color: expired ? _muted : _primary,
+            ),
+          ],
+        ),
       ),
     );
   }

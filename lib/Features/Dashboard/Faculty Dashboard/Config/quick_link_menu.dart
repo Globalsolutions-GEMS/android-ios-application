@@ -11,11 +11,11 @@ class QuickLinkMenu {
 
 // menuUniqueId (from web) -> app screen
 final Map<int, QuickLinkMenu> quickLinkMenus = {
-  90280470: QuickLinkMenu(
+  40963446: QuickLinkMenu(
     title: 'Mark Attendance',
     builder: (_) => const MarkAttendanceScreen(),
   ),
-  47753959: QuickLinkMenu(
+  75844591: QuickLinkMenu(
     title: 'Create Syllabus',
     builder: (_) => const CreateSyllabusScreen(),
   ),

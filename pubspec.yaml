@@ -2,10 +2,10 @@ name: erp_app
 description: "A new Flutter project."
 publish_to: 'none'
 version: 0.1.0
-
+ 
 environment:
   sdk: ^3.7.2
-
+ 
 dependencies:
   flutter:
     sdk: flutter
@@ -20,18 +20,20 @@ dependencies:
   geolocator: ^13.0.2
   wakelock_plus: ^1.2.8
   file_picker: ^8.1.2
-  path_provider: ^2.1.4
+  path_provider: ^2.1.5
   open_filex: ^4.5.0
   excel: ^4.0.6
   archive: ^3.6.1
   xml: ^6.5.0
   http_parser: ^4.1.2
-
+  share_plus: ^12.0.2
+  cross_file: ^0.3.5+5
+ 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-
+ 
 flutter:
   uses-material-design: true
   assets:

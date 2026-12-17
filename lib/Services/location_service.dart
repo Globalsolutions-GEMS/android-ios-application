@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 
 class LocationException implements Exception {
@@ -9,7 +10,14 @@ class LocationException implements Exception {
 class LocationService {
   LocationService._();
 
-  /// Current position, or a LocationException with a message to show.
+  // Stop early when the GPS error is this small (meters)
+  static const double _goodAccuracy = 25;
+  // Max time to wait for a good fix
+  static const Duration _maxWait = Duration(seconds: 15);
+  static const double _maxAccuracy = 50;
+  static const Duration _maxAge = Duration(seconds: 15);
+
+  /// Most accurate position found in a few seconds, or a LocationException.
   static Future<Position> currentPosition() async {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (!enabled) {
@@ -29,17 +37,42 @@ class LocationService {
       );
     }
 
-    try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
-    } catch (_) {
-      throw const LocationException(
-        'Could not get your location. Please try again.',
-      );
+    final completer = Completer<Position>();
+    Position? best;
+    StreamSubscription<Position>? sub;
+    Timer? timer;
+
+    // Returns the best reading collected so far
+    void finish() {
+      timer?.cancel();
+      sub?.cancel();
+      if (completer.isCompleted) return;
+      final result = best;
+      if (result != null && result.accuracy <= _maxAccuracy) {
+        completer.complete(result);
+      } else {
+        completer.completeError(
+          const LocationException(
+            'Could not get your location. Please try again.',
+          ),
+        );
+      }
     }
+
+    sub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.best,
+        distanceFilter: 0,
+      ),
+    ).listen((position) {
+      if (DateTime.now().difference(position.timestamp) > _maxAge) return;
+      if (best == null || position.accuracy < best!.accuracy) {
+        best = position;
+      }
+      if (position.accuracy <= _goodAccuracy) finish();
+    }, onError: (_) => finish());
+
+    timer = Timer(_maxWait, finish);
+    return completer.future;
   }
 }

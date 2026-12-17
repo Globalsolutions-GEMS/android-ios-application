@@ -16,9 +16,19 @@ class WorkAreaSubjectLoading extends WorkAreaSubjectState {
 }
 
 class WorkAreaSubjectsLoaded extends WorkAreaSubjectState {
-  const WorkAreaSubjectsLoaded(this.subjects);
+  const WorkAreaSubjectsLoaded(
+    this.subjects, {
+    this.activeSessionName,
+    this.noActiveSession = false,
+  });
 
   final List<WorkAreaSubject> subjects;
+
+  /// Name of the active attendance session (null when none is active).
+  final String? activeSessionName;
+
+  /// True when no attendance session config is active (same as web).
+  final bool noActiveSession;
 }
 
 class WorkAreaSubjectFailure extends WorkAreaSubjectState {

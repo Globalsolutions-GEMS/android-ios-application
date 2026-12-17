@@ -1,4 +1,3 @@
-import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Model/faculty_dashboard_model.dart';
 import 'package:erp_app/Features/Faculty/Attendance/Bloc/mark_attendance_event.dart';
 import 'package:erp_app/Features/Faculty/Attendance/Bloc/mark_attendance_state.dart';
 import 'package:erp_app/Features/Faculty/Attendance/model/mark_attendance_model.dart';
@@ -117,8 +116,6 @@ class MarkAttendanceBloc
         return;
       }
 
-      final academicSessionId = await _academicSessionId(preferences);
-
       final response = await _apiClient.getData(
         '${ApiEndPoints.timeTableByTeacherAndDay}'
         '?teacherId=$teacherId&dayId=${event.dayId}',
@@ -127,19 +124,28 @@ class MarkAttendanceBloc
 
       final error = ApiChecker.checkApi(response);
       if (error != null) {
-        _update(emit, (s) => s.copyWith(groupsLoading: false, groupsError: error));
+        _update(
+          emit,
+          (s) => s.copyWith(groupsLoading: false, groupsError: error),
+        );
         return;
       }
 
-      // Same filters as the web
-      final items = _parseList(response.body, TimetableItemModel.fromJson)
-          .where(
-            (item) =>
-                item.attendanceSessionId == event.sessionId &&
-                (academicSessionId == null ||
-                    item.academicSessionId == academicSessionId),
-          )
-          .toList();
+      // Academic session of the selected attendance session
+      int? academicSessionId;
+      for (final s in (state as MarkAttendanceLoaded).sessions) {
+        if (s.id == event.sessionId) academicSessionId = s.academicSessionId;
+      }
+
+      final items =
+          _parseList(response.body, TimetableItemModel.fromJson)
+              .where(
+                (item) =>
+                    item.attendanceSessionId == event.sessionId &&
+                    (academicSessionId == null ||
+                        item.academicSessionId == academicSessionId),
+              )
+              .toList();
 
       _update(
         emit,
@@ -200,8 +206,9 @@ class MarkAttendanceBloc
     );
 
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final academicSessionId = await _academicSessionId(preferences);
+      // Academic session of the selected class (from the time table)
+      final groupSession = group.divisions.first.academicSessionId;
+      final int? academicSessionId = groupSession == 0 ? null : groupSession;
       final count = group.divisions.length;
       final subjectId = group.divisions.first.subjectId;
 
@@ -261,13 +268,14 @@ class MarkAttendanceBloc
 
       // Covered lectures per topic (empty if the call failed, like the web)
       final allAttendance = responses.last;
-      final coverage = allAttendance.isSuccess
-          ? topicCoverageFrom(
-              allAttendance.body,
-              subjectId: subjectId,
-              academicSessionId: academicSessionId,
-            )
-          : <int, int>{};
+      final coverage =
+          allAttendance.isSuccess
+              ? topicCoverageFrom(
+                allAttendance.body,
+                subjectId: subjectId,
+                academicSessionId: academicSessionId,
+              )
+              : <int, int>{};
 
       _update(
         emit,
@@ -308,18 +316,21 @@ class MarkAttendanceBloc
 
     // One request per division, only for students not yet marked
     for (final d in group.divisions) {
-      final divisionIds = base.students
-          .where((s) => s.sectionId == d.sectionId)
-          .map((s) => s.id)
-          .toSet();
-      final selected = event.studentStatuses.keys
-          .where(divisionIds.contains)
-          .toList();
-      final toMark = selected.where((id) => !alreadyMarked.contains(id)).toList();
+      final divisionIds =
+          base.students
+              .where((s) => s.sectionId == d.sectionId)
+              .map((s) => s.id)
+              .toSet();
+      final selected =
+          event.studentStatuses.keys.where(divisionIds.contains).toList();
+      final toMark =
+          selected.where((id) => !alreadyMarked.contains(id)).toList();
       skipped += selected.length - toMark.length;
       if (toMark.isEmpty) continue;
 
-      final studentMap = {for (final id in toMark) id: event.studentStatuses[id]!};
+      final studentMap = {
+        for (final id in toMark) id: event.studentStatuses[id]!,
+      };
       callStudents.add(studentMap);
       calls.add(
         _apiClient.postAuthData(
@@ -346,7 +357,8 @@ class MarkAttendanceBloc
         (s) => s.copyWith(
           submitResult: const SubmitResult(
             success: false,
-            message: 'Attendance for all selected students has already been marked',
+            message:
+                'Attendance for all selected students has already been marked',
           ),
         ),
       );
@@ -377,9 +389,10 @@ class MarkAttendanceBloc
             submitting: false,
             submitResult: SubmitResult(
               success: false,
-              message: results.length > 1
-                  ? 'Failed to record attendance for all divisions.'
-                  : 'Failed to submit attendance. Please try again.',
+              message:
+                  results.length > 1
+                      ? 'Failed to record attendance for all divisions.'
+                      : 'Failed to submit attendance. Please try again.',
             ),
           ),
         );
@@ -402,8 +415,8 @@ class MarkAttendanceBloc
       // Refresh covered lectures (keeps old counts if it fails)
       var coverage = base.topicCoverage;
       try {
-        final preferences = await SharedPreferences.getInstance();
-        final academicSessionId = await _academicSessionId(preferences);
+        final groupSession = group.divisions.first.academicSessionId;
+        final int? academicSessionId = groupSession == 0 ? null : groupSession;
         final all = await _apiClient.getData(ApiEndPoints.attendanceAll);
         if (all.isSuccess) {
           coverage = topicCoverageFrom(
@@ -414,10 +427,11 @@ class MarkAttendanceBloc
         }
       } catch (_) {}
 
-      var message = group.divisions.length > 1
-          ? 'Attendance recorded for $recorded student(s) across '
-                '${results.length - failedDivisions} division(s)!'
-          : 'Attendance recorded successfully for $recorded student(s)!';
+      var message =
+          group.divisions.length > 1
+              ? 'Attendance recorded for $recorded student(s) across '
+                  '${results.length - failedDivisions} division(s)!'
+              : 'Attendance recorded successfully for $recorded student(s)!';
       if (skipped > 0) message += ' ($skipped already marked, skipped)';
       if (failedDivisions > 0) {
         message += ' Failed for $failedDivisions division(s).';
@@ -452,16 +466,6 @@ class MarkAttendanceBloc
       '${ApiEndPoints.attendanceDetails}?attendanceSessionId=$sessionId'
       '&attendanceDate=$date&slotAllotmentId=${d.slotId}'
       '&subjectTeacherId=${d.subjectTeacherId}&sectionId=${d.sectionId}';
-
-  // Current academic session (saved by the dashboard, else fetched)
-  Future<int?> _academicSessionId(SharedPreferences preferences) async {
-    final saved = preferences.getInt('academic_session_id');
-    if (saved != null) return saved;
-
-    final response = await _apiClient.getData(ApiEndPoints.academicSession);
-    if (ApiChecker.checkApi(response) != null) return null;
-    return FacultyDashboardCalculator.currentSessionId(response.body);
-  }
 
   // Emits a changed copy of the latest Loaded state
   void _update(

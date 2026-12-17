@@ -50,5 +50,9 @@
 	<key>NSAllowsArbitraryLoads</key>
 	<true/>
 </dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera is needed to scan the attendance QR code.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location is needed to confirm you are near the class.</string>
 </dict>
 </plist>
