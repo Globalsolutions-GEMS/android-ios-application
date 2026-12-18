@@ -62,10 +62,7 @@ class _QuickLinkBookmarkButtonState extends State<QuickLinkBookmarkButton> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.black),
-          ),
+          content: Text(message, style: const TextStyle(color: Colors.black)),
           backgroundColor: Colors.white,
         ),
       );
@@ -75,11 +72,13 @@ class _QuickLinkBookmarkButtonState extends State<QuickLinkBookmarkButton> {
     final saved = _linkId != null;
     final ok = await AppConfirmDialog.show(
       context,
-      icon: saved ? Icons.bookmark_remove_outlined : Icons.bookmark_add_outlined,
+      icon:
+          saved ? Icons.bookmark_remove_outlined : Icons.bookmark_add_outlined,
       title: saved ? 'Remove Quick Link' : 'Add Quick Link',
-      message: saved
-          ? 'Remove this page from your Quick Links?'
-          : 'Add this page to your Quick Links?',
+      message:
+          saved
+              ? 'Remove this page from your Quick Links?'
+              : 'Add this page to your Quick Links?',
       confirmText: saved ? 'Remove' : 'Add',
       cancelText: 'Cancel',
       compact: true,
@@ -95,12 +94,13 @@ class _QuickLinkBookmarkButtonState extends State<QuickLinkBookmarkButton> {
       return;
     }
 
-    final res = saved
-        ? await _api.deleteData(ApiEndPoints.deleteQuickLink(_linkId!))
-        : await _api.postData(
-            '${ApiEndPoints.quickLinks}?userId=$userId&menuUniqueId=${widget.menuUniqueId}',
-            authenticated: true,
-          );
+    final res =
+        saved
+            ? await _api.deleteData(ApiEndPoints.deleteQuickLink(_linkId!))
+            : await _api.postData(
+              '${ApiEndPoints.quickLinks}?userId=$userId&menuUniqueId=${widget.menuUniqueId}',
+              authenticated: true,
+            );
     final error = ApiChecker.checkApi(res);
     if (!mounted) return;
     if (error != null) {
@@ -117,7 +117,7 @@ class _QuickLinkBookmarkButtonState extends State<QuickLinkBookmarkButton> {
     return IconButton(
       tooltip: 'Quick Link',
       onPressed: _busy ? () {} : _toggle,
-     icon: Icon(
+      icon: Icon(
         _linkId != null ? Icons.bookmark : Icons.bookmark_border,
         color: _linkId != null ? Colors.red : null,
       ),

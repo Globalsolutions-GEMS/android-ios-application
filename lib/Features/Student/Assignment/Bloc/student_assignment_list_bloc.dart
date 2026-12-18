@@ -13,8 +13,8 @@ import 'student_assignment_list_state.dart';
 class StudentAssignmentListBloc
     extends Bloc<StudentAssignmentListEvent, StudentAssignmentListState> {
   StudentAssignmentListBloc({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient(),
-        super(const StudentAssignmentListInitial()) {
+    : _apiClient = apiClient ?? ApiClient(),
+      super(const StudentAssignmentListInitial()) {
     on<LoadStudentAssignments>(_onLoad);
   }
 
@@ -30,9 +30,11 @@ class StudentAssignmentListBloc
       final studentId = preferences.getInt('student_id');
       final sessionId = preferences.getInt('academic_session_id');
       if (studentId == null) {
-        emit(const StudentAssignmentListFailed(
-          'Student details not found. Please login again.',
-        ));
+        emit(
+          const StudentAssignmentListFailed(
+            'Student details not found. Please login again.',
+          ),
+        );
         return;
       }
 
@@ -46,20 +48,29 @@ class StudentAssignmentListBloc
       }
 
       final raw = response.body is List ? response.body as List : const [];
-      var items = raw
-          .whereType<Map>()
-                   .map((e) => StudentAssignment.fromJson(Map<String, dynamic>.from(e)))
-          .where((a) => a.studentIds.contains(studentId))
-          .where((a) => sessionId == null || a.academicSessionId == sessionId)
-          .toList();
+      var items =
+          raw
+              .whereType<Map>()
+              .map(
+                (e) => StudentAssignment.fromJson(Map<String, dynamic>.from(e)),
+              )
+              .where((a) => a.studentIds.contains(studentId))
+              .where(
+                (a) => sessionId == null || a.academicSessionId == sessionId,
+              )
+              .toList();
 
       // Publish status for each (web does the same)
-      final published = await Future.wait(items.map((a) async {
-        final res = await _apiClient.getData(
-          ApiEndPoints.assignmentPublishStatus(a.assignmentId),
-        );
-        return res.isSuccess && res.body == true;
-      }));
+      final published = await Future.wait(
+        items.map((a) async {
+          final res = await _apiClient.getData(
+            ApiEndPoints.assignmentPublishStatus(a.assignmentId),
+          );
+          final error = ApiChecker.checkApi(res);
+          if (error != null) throw error;
+          return res.body == true;
+        }),
+      );
       items = [
         for (var i = 0; i < items.length; i++)
           if (published[i]) items[i],
@@ -67,17 +78,24 @@ class StudentAssignmentListBloc
 
       // Which ones this student already submitted
       final submitted = <int>{};
-      await Future.wait(items.map((a) async {
-        final res = await _apiClient.getData(
-          ApiEndPoints.assessmentSubmissions(a.assignmentId),
-        );
-        if (res.isSuccess && res.body is List) {
-          final mine = (res.body as List).whereType<Map>().any(
-                (s) => s['studentId']?.toString() == studentId.toString(),
-              );
-          if (mine) submitted.add(a.assignmentId);
-        }
-      }));
+      await Future.wait(
+        items.map((a) async {
+          final res = await _apiClient.getData(
+            ApiEndPoints.assessmentSubmissions(a.assignmentId),
+          );
+          final error = ApiChecker.checkApi(res);
+          if (error != null) throw error;
+          if (res.body is List) {
+            // Online submission without a file is incomplete
+            final mine = (res.body as List).whereType<Map>().any((s) {
+              final files = s['attachments'];
+              return s['studentId']?.toString() == studentId.toString() &&
+                  (!a.isOnline || (files is List && files.isNotEmpty));
+            });
+            if (mine) submitted.add(a.assignmentId);
+          }
+        }),
+      );
 
       emit(StudentAssignmentListLoaded(items, submitted));
     } catch (error) {

@@ -19,6 +19,21 @@ class ApiClient {
 
   // static String get baseUrl {
   //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+
+  //   // This is the development machine's Wi-Fi address for physical Android devices.
+  //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  //     // return 'http://192.168.31.115:8080';
+  //     return 'http://192.168.31.56:8081';
+  //   }
+  //   return 'http://localhost:8080';
+  // }
+  static String get baseUrl {
+    if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+
+    // Live server URL
+    // return 'https://backsuite360.globsolutions.in';
+    return 'https://erpbe.globsolutions.in';
+  }
   //   // This is the development machine's Wi-Fi address for physical Android devices.
   //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
   //    return 'http://192.168.31.115:8080';
@@ -142,6 +157,20 @@ class ApiClient {
     int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
+    for (final key in const [
+      'user_id',
+      'user_name',
+      'last_login_time',
+      'institute_name',
+      'institute_address',
+      'role_id',
+      'institute_id',
+      'student_id',
+      'course_id',
+      'academic_session_id',
+    ]) {
+      await preferences.remove(key);
+    }
     await preferences.setString('auth_token', token);
     await preferences.setString('refresh_token', refreshToken);
     if (userId != null) {
@@ -166,14 +195,14 @@ class ApiClient {
       await preferences.setInt('institute_id', instituteId);
     }
     if (studentId != null) {
-  await preferences.setInt('student_id', studentId);
-}
-if (courseId != null) {
-  await preferences.setInt('course_id', courseId);
-}
-if (academicSessionId != null) {
-  await preferences.setInt('academic_session_id', academicSessionId);
-} 
+      await preferences.setInt('student_id', studentId);
+    }
+    if (courseId != null) {
+      await preferences.setInt('course_id', courseId);
+    }
+    if (academicSessionId != null) {
+      await preferences.setInt('academic_session_id', academicSessionId);
+    }
   }
 
   /// Authenticated PUT. Sends the saved login token as a Bearer header.
@@ -344,7 +373,7 @@ if (academicSessionId != null) {
 
   /// Authenticated multipart upload that sends only the file field
   /// (no JSON text field), e.g. teaching plan bulk upload.
-   Future<Response> uploadFile(
+  Future<Response> uploadFile(
     String path, {
     required String fileField,
     required File file,
