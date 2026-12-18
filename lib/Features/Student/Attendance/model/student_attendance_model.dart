@@ -1,4 +1,5 @@
 import '../../Workspace/model/student_subject_model.dart';
+
 /// One table row (one date).
 class StudentAttendanceRow {
   StudentAttendanceRow(this.date, this.rollNo);
@@ -23,30 +24,34 @@ class StudentAttendanceData {
     int? studentSessionId,
     int? courseId,
   }) {
-    final byDate = <DateTime, StudentAttendanceRow>{};
+    final byKey = <String, StudentAttendanceRow>{};
+    final bySchedule = <dynamic, StudentAttendanceRow>{};
     final slotNames = <String>{};
 
     for (final record in list) {
       final schedule = record['attendanceSchedule'];
       final student = record['student'];
 
-      final date =
-          DateTime.tryParse(schedule?['attendanceDate']?.toString() ?? '');
+      final date = DateTime.tryParse(
+        schedule?['attendanceDate']?.toString() ?? '',
+      );
       if (date == null || date.isBefore(from) || date.isAfter(to)) continue;
 
       // Same session and course checks as web
       if (projectSessionId != null) {
         final recordSession =
             schedule['subjectTeacher']?['academicSession']?['id'] ??
-                student?['academicSession']?['id'] ??
-                studentSessionId;
+            student?['academicSession']?['id'] ??
+            studentSessionId;
         if (recordSession != projectSessionId ||
             studentSessionId != projectSessionId) {
           continue;
         }
       }
       final recordCourse = student?['course']?['id'];
-      if (courseId != null && recordCourse != null && recordCourse != courseId) {
+      if (courseId != null &&
+          recordCourse != null &&
+          recordCourse != courseId) {
         continue;
       }
 
@@ -54,27 +59,36 @@ class StudentAttendanceData {
       if (slot == null) continue;
       slotNames.add(slot);
 
-      final rollNo = student?['rollNo'] ??
+      final rollNo =
+          student?['rollNo'] ??
           student?['rollNumber'] ??
           student?['admissionRollNo'] ??
           '—';
-      final row = byDate.putIfAbsent(
-        date,
-        () => StudentAttendanceRow(date, '$rollNo'),
-      );
+      // Never overwrite a different lecture in the same date and slot
+      var row = bySchedule[schedule['id']];
+      if (row == null) {
+        var n = 0;
+        while (byKey['$date|$n']?.slots.containsKey(slot) ?? false) {
+          n++;
+        }
+        row = byKey.putIfAbsent(
+          '$date|$n',
+          () => StudentAttendanceRow(date, '$rollNo'),
+        );
+        bySchedule[schedule['id']] = row;
+      }
 
       final points = record['attendanceStatus']?['points'];
       row.slots[slot] = points == 1 ? 'P' : (points == 0 ? 'A' : 'NM');
     }
 
     // Slots by number, rows by date
-    int number(String s) =>
-        int.tryParse(s.replaceAll(RegExp(r'\D'), '')) ?? 0;
+    int number(String s) => int.tryParse(s.replaceAll(RegExp(r'\D'), '')) ?? 0;
 
     return StudentAttendanceData(
-      slotNames: slotNames.toList()
-        ..sort((a, b) => number(a).compareTo(number(b))),
-      rows: byDate.values.toList()..sort((a, b) => a.date.compareTo(b.date)),
+      slotNames:
+          slotNames.toList()..sort((a, b) => number(a).compareTo(number(b))),
+      rows: byKey.values.toList()..sort((a, b) => a.date.compareTo(b.date)),
     );
   }
 }
@@ -103,11 +117,14 @@ class SubjectAttendance {
     int? studentSessionId,
     int? courseId,
   }) {
-    final records = allRecords
-        .where((r) =>
-            r['attendanceSchedule']?['subjectTeacher']?['subject']?['id'] ==
-            subject.id)
-        .toList();
+    final records =
+        allRecords
+            .where(
+              (r) =>
+                  r['attendanceSchedule']?['subjectTeacher']?['subject']?['id'] ==
+                  subject.id,
+            )
+            .toList();
 
     // Reuse the table logic so counts always match the list
     final data = StudentAttendanceData.fromJson(

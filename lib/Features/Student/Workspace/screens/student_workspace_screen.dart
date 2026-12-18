@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:erp_app/Features/Student/Assignment/screens/student_assignment_list_screen.dart';
 import 'package:erp_app/Features/Student/Teaching%20Plan/screens/student_teaching_plan_screen.dart';
@@ -62,11 +61,12 @@ class _WorkspaceView extends StatelessWidget {
       case StudentActivity.assignments:
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => StudentAssignmentListScreen(
-              subjectId: subject.id,
-              subjectName: subject.name,
-              courseName: subject.courseName,
-            ),
+            builder:
+                (_) => StudentAssignmentListScreen(
+                  subjectId: subject.id,
+                  subjectName: subject.name,
+                  courseName: subject.courseName,
+                ),
           ),
         );
         break;
@@ -76,13 +76,14 @@ class _WorkspaceView extends StatelessWidget {
         if (!context.mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => StudentTeachingPlanScreen(
-              subjectId: subject.id,
-              subjectName: subject.name,
-              courseId: subject.courseId,
-              courseName: subject.courseName,
-              academicSessionId: preferences.getInt('academic_session_id'),
-            ),
+            builder:
+                (_) => StudentTeachingPlanScreen(
+                  subjectId: subject.id,
+                  subjectName: subject.name,
+                  courseId: subject.courseId,
+                  courseName: subject.courseName,
+                  academicSessionId: preferences.getInt('academic_session_id'),
+                ),
           ),
         );
         break;
@@ -93,14 +94,15 @@ class _WorkspaceView extends StatelessWidget {
         if (studentId == null || !context.mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => StudentAnnouncementScreen(
-              studentId: studentId,
-              subjectId: subject.id,
-              courseId: subject.courseId,
-              subjectName: subject.name,
-              courseName: subject.courseName,
-              academicSessionId: preferences.getInt('academic_session_id'),
-            ),
+            builder:
+                (_) => StudentAnnouncementScreen(
+                  studentId: studentId,
+                  subjectId: subject.id,
+                  courseId: subject.courseId,
+                  subjectName: subject.name,
+                  courseName: subject.courseName,
+                  academicSessionId: preferences.getInt('academic_session_id'),
+                ),
           ),
         );
         break;

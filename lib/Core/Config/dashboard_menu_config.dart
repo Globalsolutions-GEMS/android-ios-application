@@ -21,7 +21,7 @@ class MobileMenuItem {
 /// Implemented menu items. Add a new item here when a new screen is built.
 const List<MobileMenuItem> mobileMenuItems = [
   MobileMenuItem(
-    menuUniqueId: 47070316,
+    menuUniqueId: 76571467,
     title: 'Workarea',
     module: 'E-learning',
     routeName: '/elearning-workarea',
@@ -30,7 +30,7 @@ const List<MobileMenuItem> mobileMenuItems = [
 
   // Attendance Module
   MobileMenuItem(
-    menuUniqueId: 44209147,
+    menuUniqueId: 40963446,
     title: 'Mark Attendance',
     module: 'Attendance',
     routeName: '/mark-attendance',
@@ -39,7 +39,7 @@ const List<MobileMenuItem> mobileMenuItems = [
 
   // Academic Module
   MobileMenuItem(
-    menuUniqueId: 66187385,
+    menuUniqueId: 75844591,
     title: 'Create Syllabus',
     module: 'Academic',
     routeName: '/create-syllabus',

@@ -18,8 +18,8 @@ import 'workarea_subject_state.dart';
 class WorkAreaSubjectBloc
     extends Bloc<WorkAreaSubjectEvent, WorkAreaSubjectState> {
   WorkAreaSubjectBloc({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient(),
-        super(const WorkAreaSubjectInitial()) {
+    : _apiClient = apiClient ?? ApiClient(),
+      super(const WorkAreaSubjectInitial()) {
     on<LoadWorkAreaSubjects>(_onLoadWorkAreaSubjects);
   }
 
@@ -32,11 +32,15 @@ class WorkAreaSubjectBloc
     emit(const WorkAreaSubjectLoading());
     try {
       final preferences = await SharedPreferences.getInstance();
-      final userId = preferences.getInt('user_id') ??
+      final userId =
+          preferences.getInt('user_id') ??
           int.tryParse(preferences.getString('user_id') ?? '');
       if (userId == null || userId <= 0) {
-        emit(const WorkAreaSubjectFailure(
-            'User ID not found. Please sign in again.'));
+        emit(
+          const WorkAreaSubjectFailure(
+            'User ID not found. Please sign in again.',
+          ),
+        );
         return;
       }
 
@@ -44,10 +48,12 @@ class WorkAreaSubjectBloc
       // active it shows no subjects at all.
       final activeConfig = await _fetchActiveAttendanceConfig();
       if (activeConfig == null) {
-        emit(const WorkAreaSubjectsLoaded(
-          <WorkAreaSubject>[],
-          noActiveSession: true,
-        ));
+        emit(
+          const WorkAreaSubjectsLoaded(
+            <WorkAreaSubject>[],
+            noActiveSession: true,
+          ),
+        );
         return;
       }
       final activeAttendanceSessionId = _toInt(
@@ -73,17 +79,21 @@ class WorkAreaSubjectBloc
 
       final rawList = _extractList(response.body);
 
-      final allotments = rawList
-          .whereType<Map>()
-          .map((item) =>
-              FacultyAllotment.fromJson(Map<String, dynamic>.from(item)))
-          .toList();
+      final allotments =
+          rawList
+              .whereType<Map>()
+              .map(
+                (item) =>
+                    FacultyAllotment.fromJson(Map<String, dynamic>.from(item)),
+              )
+              .toList();
 
       // Matches web: teacherId + academicSessionId + active attendanceSessionId.
       List<WorkAreaSubject> filterBySession(int session) {
         final subjects = <WorkAreaSubject>[];
         for (final allotment in allotments) {
-          final keep = allotment.teacherId == userId &&
+          final keep =
+              allotment.teacherId == userId &&
               allotment.academicSessionId == session &&
               allotment.attendanceSessionId == activeAttendanceSessionId;
           if (keep) {
@@ -95,21 +105,25 @@ class WorkAreaSubjectBloc
 
       final subjects = filterBySession(sessionId);
 
-      emit(WorkAreaSubjectsLoaded(
-        List.unmodifiable(subjects),
-        activeSessionName: activeSessionName,
-      ));
+      emit(
+        WorkAreaSubjectsLoaded(
+          List.unmodifiable(subjects),
+          activeSessionName: activeSessionName,
+        ),
+      );
     } catch (error) {
       emit(WorkAreaSubjectFailure('Unable to load subjects: $error'));
     }
   }
 
-  /// GET /api/attendance-session-config/all -> the config with
-  /// `isActive == true`, or null when none is active (or the call fails).
+  /// Active config, or null when none. Throws when the API call fails.
+  /// Backend returns configs of the logged-in institute only.
   Future<Map<String, dynamic>?> _fetchActiveAttendanceConfig() async {
-    final response =
-        await _apiClient.getData(ApiEndPoints.attendanceSessionConfigAll);
-    if (ApiChecker.checkApi(response) != null) return null;
+    final response = await _apiClient.getData(
+      ApiEndPoints.attendanceSessionConfigAll,
+    );
+    final error = ApiChecker.checkApi(response);
+    if (error != null) throw error;
     for (final item in _extractList(response.body)) {
       if (item is Map && item['isActive'] == true) {
         return Map<String, dynamic>.from(item);
@@ -119,11 +133,7 @@ class WorkAreaSubjectBloc
   }
 
   String _sessionName(Map<String, dynamic> config, int sessionId) {
-    for (final key in const [
-      'attendanceSessionName',
-      'sessionName',
-      'name',
-    ]) {
+    for (final key in const ['attendanceSessionName', 'sessionName', 'name']) {
       final value = config[key]?.toString().trim() ?? '';
       if (value.isNotEmpty) return value;
     }
@@ -142,8 +152,9 @@ class WorkAreaSubjectBloc
   Future<int?> _resolveSessionId(SharedPreferences preferences) async {
     final instituteId = preferences.getInt('institute_id');
     if (instituteId != null) {
-      final configResponse =
-          await _apiClient.getData(ApiEndPoints.projectConfiguration);
+      final configResponse = await _apiClient.getData(
+        ApiEndPoints.projectConfiguration,
+      );
       if (ApiChecker.checkApi(configResponse) == null) {
         for (final item in _extractList(configResponse.body)) {
           if (item is! Map) continue;
@@ -169,7 +180,9 @@ class WorkAreaSubjectBloc
     final error = ApiChecker.checkApi(response);
     if (error != null) return null;
 
-    final sessionId = FacultyDashboardCalculator.currentSessionId(response.body);
+    final sessionId = FacultyDashboardCalculator.currentSessionId(
+      response.body,
+    );
     if (sessionId != null) {
       await preferences.setInt('academic_session_id', sessionId);
     }
