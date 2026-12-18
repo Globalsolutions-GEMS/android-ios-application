@@ -122,5 +122,27 @@ class ApiEndPoints {
   static String studentFinalPreferences(int studentId, int courseId) =>
       '/student/dashboard/final-preferences?studentId=$studentId&courseId=$courseId';
 
+  // Student dashboard
+  static String studentDashboardUser(int userId) =>
+      '/student-dashboard/user/$userId';
+  static const String studentDashboardPhoto = '/student-dashboard/photo';
+  static String studentDashboardOutstanding(int studentId, [int? courseId]) =>
+      '/student/dashboard/outstanding?studentId=$studentId&courseId=${courseId ?? ''}';
+  static String studentDashboardFeeReceipts(int studentId, int courseId) =>
+      '/student/dashboard/fee-receipts?studentId=$studentId&courseId=$courseId';
+static String studentDashboardOtherFees(int studentId, int courseId) =>
+      '/student-dashboard/other-fees?studentId=$studentId&courseId=$courseId';
+  static String studentDashboardCertificates(int studentId, int courseId) =>
+      '/student-dashboard/certificates?studentId=$studentId&courseId=$courseId';
+
+  // Discussion forum
+  static const String discussionTopics = '/discussion/topics';
+  static String discussionPosts(int topicId) =>
+      '/discussion/topics/$topicId/posts';
+  static String closeDiscussion(int topicId) =>
+      '/discussion/topics/$topicId/close';
+  static String discussionPost(int postId) => '/discussion/posts/$postId';
+  static const String discussionDownload = '/discussion/download';
+
   static const String projectConfiguration = '/project-configuration';
 }

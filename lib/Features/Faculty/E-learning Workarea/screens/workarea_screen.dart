@@ -17,6 +17,7 @@ class UserWorkAreaScreen extends StatelessWidget {
     WorkAreaItem('Assignments', 'assignment', Icons.assignment_outlined, Color(0xFF6750A4)),
     WorkAreaItem('Teaching Plan', 'teachingplan', Icons.menu_book_outlined, Color(0xFF258A75)),
     WorkAreaItem('Announcements', 'annoucement', Icons.campaign_outlined, Color(0xFFB65C8B)),
+    WorkAreaItem('Discussion Forum', 'discussion', Icons.forum_outlined, Color(0xFF2F6FBF)),
   ];
 
   @override

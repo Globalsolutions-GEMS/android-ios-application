@@ -17,22 +17,23 @@ class ApiClient {
     defaultValue: '',
   );
 
-  static String get baseUrl {
-    if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-
-    // This is the development machine's Wi-Fi address for physical Android devices.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-     return 'http://192.168.31.114:8080';
-    // return 'http://192.168.31.56:8081';
-    }
-    return 'http://localhost:8080';
-  }
   // static String get baseUrl {
   //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
 
-  //   // Live server URL
-  //   return 'https://backsuite360.globsolutions.in';
+  //   // This is the development machine's Wi-Fi address for physical Android devices.
+  //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  //     // return 'http://192.168.31.115:8080';
+  //     return 'http://192.168.31.56:8081';
+  //   }
+  //   return 'http://localhost:8080';
   // }
+  static String get baseUrl {
+    if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+
+    // Live server URL
+    // return 'https://backsuite360.globsolutions.in';
+    return 'https://erpbe.globsolutions.in';
+  }
 
   static const Duration _timeout = Duration(seconds: 10);
 
@@ -141,6 +142,20 @@ class ApiClient {
     int? academicSessionId,
   }) async {
     final preferences = await SharedPreferences.getInstance();
+    for (final key in const [
+      'user_id',
+      'user_name',
+      'last_login_time',
+      'institute_name',
+      'institute_address',
+      'role_id',
+      'institute_id',
+      'student_id',
+      'course_id',
+      'academic_session_id',
+    ]) {
+      await preferences.remove(key);
+    }
     await preferences.setString('auth_token', token);
     await preferences.setString('refresh_token', refreshToken);
     if (userId != null) {
@@ -165,14 +180,14 @@ class ApiClient {
       await preferences.setInt('institute_id', instituteId);
     }
     if (studentId != null) {
-  await preferences.setInt('student_id', studentId);
-}
-if (courseId != null) {
-  await preferences.setInt('course_id', courseId);
-}
-if (academicSessionId != null) {
-  await preferences.setInt('academic_session_id', academicSessionId);
-} 
+      await preferences.setInt('student_id', studentId);
+    }
+    if (courseId != null) {
+      await preferences.setInt('course_id', courseId);
+    }
+    if (academicSessionId != null) {
+      await preferences.setInt('academic_session_id', academicSessionId);
+    }
   }
 
   /// Authenticated PUT. Sends the saved login token as a Bearer header.
@@ -341,9 +356,54 @@ if (academicSessionId != null) {
     }
   }
 
+  /// Authenticated multipart POST: a JSON part plus any number of files
+  /// (discussion replies send a `data` blob and many `attachments`).
+  Future<Response> sendMultipartFiles(
+    String path, {
+    required Map<String, dynamic> json,
+    List<File> files = const [],
+    String jsonField = 'data',
+    String fileField = 'attachments',
+  }) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final token = preferences.getString('auth_token') ?? '';
+
+      final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
+      if (token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          jsonField,
+          utf8.encode(jsonEncode(json)),
+          filename: 'blob',
+          contentType: MediaType('application', 'json'),
+        ),
+      );
+      for (final file in files) {
+        request.files.add(
+          await http.MultipartFile.fromPath(fileField, file.path),
+        );
+      }
+
+      final streamed = await request.send().timeout(
+        const Duration(seconds: 60),
+      );
+      final response = await http.Response.fromStream(streamed);
+      return _toResponse(response);
+    } on TimeoutException {
+      return _networkFailure('Request timed out. Please try again.');
+    } on http.ClientException catch (error) {
+      return _networkFailure('Unable to reach the server: ${error.message}');
+    } catch (error) {
+      return _networkFailure('Upload failed: $error');
+    }
+  }
+
   /// Authenticated multipart upload that sends only the file field
   /// (no JSON text field), e.g. teaching plan bulk upload.
-   Future<Response> uploadFile(
+  Future<Response> uploadFile(
     String path, {
     required String fileField,
     required File file,

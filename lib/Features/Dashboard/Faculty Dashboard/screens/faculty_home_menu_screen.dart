@@ -1,3 +1,4 @@
+import 'package:erp_app/Features/Faculty/Discussion Forum/screens/discussion_topic_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
@@ -845,7 +846,8 @@ Widget _buildDashboardCard(double cardWidth) {
   void _onWorkAreaCardTap(WorkAreaItem item) {
     if (item.page == 'teachingplan' ||
         item.page == 'assignment' ||
-        item.page == 'annoucement') {
+        item.page == 'annoucement' ||
+        item.page == 'discussion') {
       _openWorkAreaSubjects(moduleName: item.title, page: item.page);
     }
   }
@@ -883,6 +885,15 @@ Widget _buildDashboardCard(double cardWidth) {
                 context,
                 MaterialPageRoute(
                   builder: (_) => AnnouncementListScreen(subject: subject),
+                ),
+              );
+              return;
+            }
+            if (page == 'discussion') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DiscussionTopicScreen(subject: subject),
                 ),
               );
               return;
