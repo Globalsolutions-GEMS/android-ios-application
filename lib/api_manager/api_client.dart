@@ -17,22 +17,23 @@ class ApiClient {
     defaultValue: '',
   );
 
+  // static String get baseUrl {
+  //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+  //   // This is the development machine's Wi-Fi address for physical Android devices.
+  //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  //    return 'http://192.168.31.115:8080';
+  //   // return 'http://192.168.31.57:8081';
+  //   }
+  //   return 'http://localhost:8080';
+  // }
+  
   static String get baseUrl {
     if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
 
-    // This is the development machine's Wi-Fi address for physical Android devices.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-     return 'http://192.168.31.114:8080';
-    // return 'http://192.168.31.56:8081';
-    }
-    return 'http://localhost:8080';
+    //  Live server URL
+    // return 'https://backsuite360.globsolutions.in';
+    return 'https://erpbe.globsolutions.in';
   }
-  // static String get baseUrl {
-  //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-
-  //   // Live server URL
-  //   return 'https://backsuite360.globsolutions.in';
-  // }
 
   static const Duration _timeout = Duration(seconds: 10);
 

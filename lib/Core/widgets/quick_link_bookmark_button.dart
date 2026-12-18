@@ -117,7 +117,10 @@ class _QuickLinkBookmarkButtonState extends State<QuickLinkBookmarkButton> {
     return IconButton(
       tooltip: 'Quick Link',
       onPressed: _busy ? () {} : _toggle,
-      icon: Icon(_linkId != null ? Icons.bookmark : Icons.bookmark_border),
+     icon: Icon(
+        _linkId != null ? Icons.bookmark : Icons.bookmark_border,
+        color: _linkId != null ? Colors.red : null,
+      ),
     );
   }
 }
