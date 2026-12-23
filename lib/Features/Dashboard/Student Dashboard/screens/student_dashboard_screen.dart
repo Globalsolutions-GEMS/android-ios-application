@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/other_fees_card.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/model/student_dashboard_model.dart';
 
 // Dashboard for students
 class StudentDashboardScreen extends StatefulWidget {
@@ -179,10 +180,19 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                   style: const TextStyle(color: Colors.red)),
             );
           }
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(child: CircularProgressIndicator()),
-          );
+         // Default card until real data arrives
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: StudentProfileCard(
+          profile: StudentProfile(
+            name: _userName,
+            rollNumber: '-',
+            programme: '',
+            course: '',
+            email: '',
+          ),
+        ),
+      );
         },
       );
 
@@ -204,15 +214,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             const SizedBox(height: 16),
             OtherFeesCard(bloc: _dashboardBloc),
             const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.qr_code_scanner_rounded, size: 32),
-                title: const Text('Scan QR'),
-                subtitle: const Text('Mark your attendance'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _openQrScan,
-              ),
-            ),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
@@ -220,10 +221,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
           icon: const Icon(Icons.qr_code_scanner_rounded),
           label: const Text('Scan QR'),
         ),
-        bottomNavigationBar: AppBottomNav(
-          role: NavRole.student,
-          selectedIndex: _selectedIndex,
-          onSelected: (i) => setState(() => _selectedIndex = i),
-        ),
+      
       );
 }

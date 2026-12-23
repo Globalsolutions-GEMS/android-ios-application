@@ -106,8 +106,8 @@ class StudentSummaryCards extends StatelessWidget {
       BlocBuilder<AttendanceSummaryBloc, AttendanceSummaryState>(
         bloc: attendanceBloc,
         builder: (context, state) {
-          var value = '--';
-          var note = 'Loading...';
+          var value = '0%';
+          var note = '';
           var color = const Color(0xFF64748B);
           if (state is AttendanceSummaryLoaded) {
             final percent =
@@ -153,8 +153,8 @@ class StudentSummaryCards extends StatelessWidget {
       );
 
   Widget _feesCard(BuildContext context, StudentDashboardState state) {
-    var value = '--';
-    var note = 'Loading...';
+    var value = '₹ 0';
+    var note = '';
     var color = const Color(0xFF64748B);
     var showPay = false;
     if (state is StudentDashboardLoaded) {
@@ -183,8 +183,8 @@ class StudentSummaryCards extends StatelessWidget {
   }
 
   Widget _announcementCard(StudentDashboardState state) {
-    var value = '--';
-    var note = 'Loading...';
+    var value = '0';
+    var note = '';
     if (state is StudentDashboardLoaded) {
       final info = state.announcements;
       if (info == null) {

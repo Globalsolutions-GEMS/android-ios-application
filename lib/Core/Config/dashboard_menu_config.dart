@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
- 
+
 /// Menu items shown in the app (only implemented screens).
 /// menuUniqueId is the web menu id, used by Quick Links.
 class MobileMenuItem {
@@ -10,43 +10,43 @@ class MobileMenuItem {
     required this.routeName,
     this.icon,
   });
- 
+
   final int menuUniqueId;
   final String title;
   final String module;
   final String routeName;
   final IconData? icon;
 }
- 
+
 /// Implemented menu items. Add a new item here when a new screen is built.
 const List<MobileMenuItem> mobileMenuItems = [
   MobileMenuItem(
-    menuUniqueId: 76571467,
+    menuUniqueId: 47070316,
     title: 'Workarea',
     module: 'E-learning',
     routeName: '/elearning-workarea',
     icon: Icons.work_outline,
   ),
- 
+
   // Attendance Module
   MobileMenuItem(
-    menuUniqueId: 40963446,
+    menuUniqueId: 44209147,
     title: 'Mark Attendance',
     module: 'Attendance',
     routeName: '/mark-attendance',
     icon: Icons.fact_check_rounded,
   ),
- 
+
   // Academic Module
   MobileMenuItem(
-    menuUniqueId: 75844591,
+    menuUniqueId: 66187385,
     title: 'Create Syllabus',
     module: 'Academic',
     routeName: '/create-syllabus',
     icon: Icons.upload_file_rounded,
   ),
 ];
- 
+
 // Get menuUniqueId by module + title
 int menuIdOf(String module, String title) =>
     mobileMenuItems

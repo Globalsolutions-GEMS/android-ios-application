@@ -103,6 +103,7 @@ class FeeReceiptItem {
     required this.status,
     required this.type,
     required this.course,
+    required this.raw,
   });
 
   final String number;
@@ -111,6 +112,7 @@ class FeeReceiptItem {
   final String status;
   final String type;
   final String course;
+  final Map<String, dynamic> raw;
 
   factory FeeReceiptItem.fromJson(Map<String, dynamic> json) {
     final receipt = json['feeReceipt'] is Map<String, dynamic>
@@ -136,6 +138,7 @@ class FeeReceiptItem {
               ? 'Counter Payment Receipt'
               : status,
       course: receipt['course']?['courseName']?.toString() ?? '',
+      raw: json,
     );
   }
 }

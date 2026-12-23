@@ -5,7 +5,6 @@ import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Bloc/faculty_dashbo
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Bloc/faculty_dashboard_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:erp_app/Core/widgets/app_bottom_nav.dart';
 import 'package:erp_app/Core/widgets/app_confirm_dialog.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Config/quick_link_menu.dart';
@@ -2156,10 +2155,7 @@ class _FacultyDashboardScreenState extends State<FacultyDashboardScreen> {
     appBar: AppBar(
       toolbarHeight: 76,
       titleSpacing: 16,
-      leading: IconButton(
-        onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.arrow_back_rounded),
-      ),
+     automaticallyImplyLeading: false,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -2210,11 +2206,6 @@ class _FacultyDashboardScreenState extends State<FacultyDashboardScreen> {
           _defaulterList(),
         ],
       ),
-    ),
-    bottomNavigationBar: AppBottomNav(
-      role: NavRole.faculty,
-      selectedIndex: _selectedIndex,
-      onSelected: (i) => setState(() => _selectedIndex = i),
     ),
   );
 }

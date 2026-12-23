@@ -10,9 +10,9 @@ import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/theme/system_theme_wrapper.dart';
 import 'package:lottie/lottie.dart';
 import 'package:erp_app/Features/Dashboard/Admin%20Dashboard/screens/admin_dashboard_screen.dart';
-import 'package:erp_app/Features/Dashboard/Faculty%20Dashboard/screens/faculty_home_menu_screen.dart';
+import 'package:erp_app/Features/Dashboard/Faculty%20Dashboard/screens/faculty_main_screen.dart';
 import 'package:erp_app/Core/widgets/app_exit_scope.dart';
-import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/student_home_menu_screen.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/student_main_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -76,9 +76,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (adminRoles.contains(state.roleName)) {
                     screen = const AdminDashboardScreen();
                   } else if (state.roleName == 'STUDENT') {
-                    screen = const StudentHomeMenuScreen();
+                    screen = const StudentMainScreen();
                   } else if (state.roleName == 'FACULTY') {
-                    screen = const FacultyHomeMenuScreen();
+                    screen = const FacultyMainScreen();
                   } else {
                     screen =
                         const DashboardScreen(); // fallback for unknown role

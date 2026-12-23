@@ -145,4 +145,12 @@ static String studentDashboardOtherFees(int studentId, int courseId) =>
   static const String discussionDownload = '/discussion/download';
 
   static const String projectConfiguration = '/project-configuration';
+
+  // Broadcast
+  static const String broadcasts = '/api/broadcasts';
+  static const String facultyBroadcastCourses =
+      '/api/broadcasts/faculty/courses';
+  static const String facultyBroadcasts = '/api/broadcasts/faculty';
+  static const String studentBroadcasts = '/api/broadcasts/student';
+  static String broadcastById(int id) => '/api/broadcasts/$id';
 }

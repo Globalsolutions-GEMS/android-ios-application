@@ -244,10 +244,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
               builder: (context, state) => _welcomeCard(state),
             ),
             const SizedBox(height: 14),
-            _sectionHeader('Quick Access'),
-            const SizedBox(height: 10),
-            _dashboardCard(),
-            const SizedBox(height: 16),
             _sectionHeader('Modules'),
             const SizedBox(height: 12),
             LayoutBuilder(

@@ -142,8 +142,6 @@ Future<void> _loadDynamicMenu() async {
           hasValidModuleData ? enabledModules.contains(item.module) : true;
       return isRoleAllowed && isModuleEnabled;
     }).toList();
-
-    // Cache ids for error scenarios
     await preferences.setStringList(
       'cached_menu_ids',
       filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
@@ -261,8 +259,6 @@ Future<void> _loadDynamicMenu() async {
           children: [
             _buildWelcomeCard(),
             const SizedBox(height: 14),
-            _buildSectionHeader('Quick Access'),
-            const SizedBox(height: 10),
             _buildMenuGrid(),
           ],
         ),
@@ -406,11 +402,8 @@ Future<void> _loadDynamicMenu() async {
         // Account for outer padding (16px each side) and inner padding (4px each side)
         final availableWidth = screenWidth - 40; // 16 outer + 8 inner + 16 outer
         final cardWidth = (availableWidth - 11) / 2; // Subtract spacing, divide by 2
-        
-        // Always show Dashboard card first (static, always visible)
-        final dashboardCard = _buildDashboardCard(cardWidth);
-        
-        // Group items by module
+             
+    // Group items by module
         final itemsByModule = <String, List<MobileMenuItem>>{};
         for (final item in _dynamicMenuItems) {
           itemsByModule.putIfAbsent(item.module, () => []).add(item);
@@ -424,8 +417,6 @@ Future<void> _loadDynamicMenu() async {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            dashboardCard,
-            const SizedBox(height: 16),
             Row(
               children: [
                 Container(

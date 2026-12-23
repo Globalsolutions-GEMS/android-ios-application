@@ -1,10 +1,12 @@
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_bloc.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_event.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_state.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/student_dashboard_bloc.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/student_dashboard_state.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/model/student_dashboard_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-// Other Fees Status card (Other Fees + Certificates)
 class OtherFeesCard extends StatefulWidget {
   const OtherFeesCard({super.key, required this.bloc});
 
@@ -21,8 +23,24 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
   static const Color _dark = Color(0xFF172033);
   static const Color _grey = Color(0xFF64748B);
 
+  static const OtherFees _emptyFees = OtherFees(
+    total: 0,
+    paid: 0,
+    pending: 0,
+    fees: [],
+    certificates: [],
+    receipts: [],
+  );
+
   bool _showHistory = false;
   bool _showCertificates = false;
+  final ReceiptDownloadBloc _receiptBloc = ReceiptDownloadBloc();
+
+  @override
+  void dispose() {
+    _receiptBloc.close();
+    super.dispose();
+  }
 
   String _rs(num v) => '₹ ${v.toInt()}';
 
@@ -44,8 +62,12 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
         ),
       );
 
-  Widget _tab(String text, bool selected, VoidCallback onTap,
-          {bool small = false}) =>
+  Widget _tab(
+    String text,
+    bool selected,
+    VoidCallback onTap, {
+    bool small = false,
+  }) =>
       Expanded(
         child: GestureDetector(
           onTap: onTap,
@@ -99,8 +121,10 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
                     ),
                   ),
                   if (item.subtitle.isNotEmpty)
-                    Text(item.subtitle,
-                        style: const TextStyle(fontSize: 12, color: _grey)),
+                    Text(
+                      item.subtitle,
+                      style: const TextStyle(fontSize: 12, color: _grey),
+                    ),
                 ],
               ),
             ),
@@ -114,6 +138,41 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
             ),
           ],
         ),
+      );
+
+  Widget _downloadButton(FeeReceiptItem item) =>
+      BlocBuilder<ReceiptDownloadBloc, ReceiptDownloadState>(
+        bloc: _receiptBloc,
+        builder: (context, state) {
+          final busy = state is ReceiptDownloadLoading &&
+              state.receiptNumber == item.number;
+          return Material(
+            color: _primary.withOpacity(0.12),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap:
+                  busy ? null : () => _receiptBloc.add(DownloadReceipt(item)),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Center(
+                  child: busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(
+                          Icons.download_rounded,
+                          size: 22,
+                          color: _primary,
+                        ),
+                ),
+              ),
+            ),
+          );
+        },
       );
 
   Widget _receiptRow(FeeReceiptItem item) => Padding(
@@ -149,6 +208,8 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
                 color: _dark,
               ),
             ),
+            const SizedBox(width: 8),
+            _downloadButton(item),
           ],
         ),
       );
@@ -163,13 +224,19 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
       children: [
         Row(
           children: [
-            _tab('Other Fees', !_showCertificates,
-                () => setState(() => _showCertificates = false),
-                small: true),
+            _tab(
+              'Other Fees',
+              !_showCertificates,
+              () => setState(() => _showCertificates = false),
+              small: true,
+            ),
             const SizedBox(width: 8),
-            _tab('Certificates', _showCertificates,
-                () => setState(() => _showCertificates = true),
-                small: true),
+            _tab(
+              'Certificates',
+              _showCertificates,
+              () => setState(() => _showCertificates = true),
+              small: true,
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -182,8 +249,10 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
   }
 
   Widget _content(StudentDashboardState state) {
-    if (state is StudentDashboardLoaded && state.otherFees != null) {
-      final data = state.otherFees!;
+    final data = state is StudentDashboardLoaded
+        ? state.otherFees
+        : (state is StudentDashboardFailed ? null : _emptyFees);
+    if (data != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -197,11 +266,17 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
           const SizedBox(height: 14),
           Row(
             children: [
-              _tab('Due Payments', !_showHistory,
-                  () => setState(() => _showHistory = false)),
+              _tab(
+                'Due Payments',
+                !_showHistory,
+                () => setState(() => _showHistory = false),
+              ),
               const SizedBox(width: 10),
-              _tab('Payment History', _showHistory,
-                  () => setState(() => _showHistory = true)),
+              _tab(
+                'Payment History',
+                _showHistory,
+                () => setState(() => _showHistory = true),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -210,42 +285,48 @@ class _OtherFeesCardState extends State<OtherFeesCard> {
       );
     }
     if (state is StudentDashboardFailed) return _empty(state.message);
-    if (state is StudentDashboardLoaded) return _empty('Unable to load other fees');
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 30),
-      child: Center(child: CircularProgressIndicator()),
-    );
+    return _empty('Unable to load other fees');
   }
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<StudentDashboardBloc, StudentDashboardState>(
-        bloc: widget.bloc,
-        builder: (context, state) => Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE8EAF0)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Other Fees Status',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: _dark,
+      BlocListener<ReceiptDownloadBloc, ReceiptDownloadState>(
+        bloc: _receiptBloc,
+        listener: (context, state) {
+          if (state is ReceiptDownloadFailed) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
+        child: BlocBuilder<StudentDashboardBloc, StudentDashboardState>(
+          bloc: widget.bloc,
+          builder: (context, state) => Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE8EAF0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Other Fees Status',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: _dark,
+                  ),
                 ),
-              ),
-              const Text(
-                'Other Fees & Certificates',
-                style: TextStyle(fontSize: 12, color: _grey),
-              ),
-              const SizedBox(height: 14),
-              _content(state),
-            ],
+                const Text(
+                  'Other Fees & Certificates',
+                  style: TextStyle(fontSize: 12, color: _grey),
+                ),
+                const SizedBox(height: 14),
+                _content(state),
+              ],
+            ),
           ),
         ),
       );
