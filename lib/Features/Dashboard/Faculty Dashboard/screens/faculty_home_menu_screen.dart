@@ -135,23 +135,17 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
       }
       final hasValidModuleData = enabledModules.isNotEmpty;
 
-      // Show only implemented items that backend allows (alwaysAvailable items skip both checks)
-      final filteredItems =
-          mobileMenuItems.where((item) {
-            if (item.alwaysAvailable) return true;
-            final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
-            final isModuleEnabled =
-                hasValidModuleData
-                    ? enabledModules.contains(item.module)
-                    : true;
-            return isRoleAllowed && isModuleEnabled;
-          }).toList();
-
-      // Cache ids for error scenarios
-      await preferences.setStringList(
-        'cached_menu_ids',
-        filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
-      );
+    // Show only implemented items that backend allows
+    final filteredItems = mobileMenuItems.where((item) {
+      final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
+      final isModuleEnabled =
+          hasValidModuleData ? enabledModules.contains(item.module) : true;
+      return isRoleAllowed && isModuleEnabled;
+    }).toList();
+    await preferences.setStringList(
+      'cached_menu_ids',
+      filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
+    );
 
       setState(() {
         _dynamicMenuItems = filteredItems;
@@ -271,8 +265,6 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
           children: [
             _buildWelcomeCard(),
             const SizedBox(height: 14),
-            _buildSectionHeader('Quick Access'),
-            const SizedBox(height: 10),
             _buildMenuGrid(),
           ],
         ),
@@ -420,15 +412,10 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
         // Account for outer padding (16px each side) and inner padding (4px each side)
-        final availableWidth =
-            screenWidth - 40; // 16 outer + 8 inner + 16 outer
-        final cardWidth =
-            (availableWidth - 11) / 2; // Subtract spacing, divide by 2
-
-        // Always show Dashboard card first (static, always visible)
-        final dashboardCard = _buildDashboardCard(cardWidth);
-
-        // Group items by module
+        final availableWidth = screenWidth - 40; // 16 outer + 8 inner + 16 outer
+        final cardWidth = (availableWidth - 11) / 2; // Subtract spacing, divide by 2
+             
+    // Group items by module
         final itemsByModule = <String, List<MobileMenuItem>>{};
         for (final item in _dynamicMenuItems) {
           itemsByModule.putIfAbsent(item.module, () => []).add(item);
@@ -448,8 +435,6 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            dashboardCard,
-            const SizedBox(height: 16),
             Row(
               children: [
                 Container(
