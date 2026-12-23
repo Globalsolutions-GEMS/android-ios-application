@@ -18,8 +18,18 @@ const Color _dark = Color(0xFF0F172A);
 const Color _background = Color(0xFFF6F7FB);
 
 const List<String> _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 /// Student home/menu screen (static menu, same look as faculty home).
@@ -96,10 +106,12 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
   // Example: SYBA  •  Section B  •  2024-2025
   String _courseInfo(Map<String, dynamic> s) {
     final course = s['course'] is Map ? s['course'] as Map : const {};
-    final section = s['section'] is Map ? (s['section'] as Map)['sectionName'] : null;
-    final session = s['academicSession'] is Map
-        ? (s['academicSession'] as Map)['sessionName']
-        : null;
+    final section =
+        s['section'] is Map ? (s['section'] as Map)['sectionName'] : null;
+    final session =
+        s['academicSession'] is Map
+            ? (s['academicSession'] as Map)['sessionName']
+            : null;
     return [
       course['shortName'] ?? course['courseName'],
       if (section != null) 'Section $section',
@@ -111,19 +123,19 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
-   // Open screen by menu key (see student_menu_config.dart)
+  // Open screen by menu key (see student_menu_config.dart)
   void _openMenu(String key) {
     switch (key) {
       // E-learning: subject selection first, then the activity screen
       case 'assignments':
-        _open(const StudentWorkspaceScreen(
-          activity: StudentActivity.assignments,
-        ));
+        _open(
+          const StudentWorkspaceScreen(activity: StudentActivity.assignments),
+        );
         break;
       case 'teaching_plan':
-        _open(const StudentWorkspaceScreen(
-          activity: StudentActivity.teachingPlan,
-        ));
+        _open(
+          const StudentWorkspaceScreen(activity: StudentActivity.teachingPlan),
+        );
         break;
       case 'announcements':
         _open(const StudentWorkspaceScreen(
@@ -154,7 +166,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
   // Item card color, tint and subtitle
   _MenuItem _toCard(StudentMenuItem item) {
     switch (item.module) {
-           case 'E-learning':
+      case 'E-learning':
         return _MenuItem(
           title: item.title,
           subtitle: switch (item.key) {
@@ -171,9 +183,10 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
       case 'Attendance':
         return _MenuItem(
           title: item.title,
-          subtitle: item.key == 'scan_qr'
-              ? 'Mark your attendance'
-              : 'Subject wise and records',
+          subtitle:
+              item.key == 'scan_qr'
+                  ? 'Mark your attendance'
+                  : 'Subject wise and records',
           icon: item.icon,
           color: const Color(0xFF0EA5E9),
           tint: const Color(0xFFE0F2FE),
@@ -395,14 +408,14 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
           icon: info.icon,
           title: module,
           subtitle: '${items.length} options',
-          trailing: isExpanded
-              ? Icons.keyboard_arrow_up
-              : Icons.keyboard_arrow_down,
-          onTap: () => setState(() {
-            isExpanded
-                ? _expandedModules.remove(module)
-                : _expandedModules.add(module);
-          }),
+          trailing:
+              isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+          onTap:
+              () => setState(() {
+                isExpanded
+                    ? _expandedModules.remove(module)
+                    : _expandedModules.add(module);
+              }),
         ),
         const SizedBox(height: 8),
         if (isExpanded)
@@ -545,7 +558,11 @@ class _MenuCard extends StatelessWidget {
                     ),
                     child: Icon(item.icon, color: item.color, size: 22),
                   ),
-                  Icon(Icons.arrow_forward_rounded, color: item.color, size: 18),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: item.color,
+                    size: 18,
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -562,7 +579,11 @@ class _MenuCard extends StatelessWidget {
               Text(
                 item.subtitle,
                 maxLines: 2,
-                style: const TextStyle(color: _grey, fontSize: 10.5, height: 1.25),
+                style: const TextStyle(
+                  color: _grey,
+                  fontSize: 10.5,
+                  height: 1.25,
+                ),
               ),
             ],
           ),

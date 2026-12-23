@@ -27,10 +27,7 @@ enum FacultyMenuItem {
 ///
 /// Pass [onMenuTap] to connect each card to its existing screen.
 class FacultyHomeMenuScreen extends StatefulWidget {
-  const FacultyHomeMenuScreen({
-    super.key,
-    this.onMenuTap,
-  });
+  const FacultyHomeMenuScreen({super.key, this.onMenuTap});
 
   final ValueChanged<FacultyMenuItem>? onMenuTap;
 
@@ -74,101 +71,111 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
     await _loadDynamicMenu();
   }
 
-// Menu is static: show only implemented modules
-Future<void> _loadDynamicMenu() async {
-  final preferences = await SharedPreferences.getInstance();
-  final roleId = preferences.getInt('role_id');
-  final instituteId = preferences.getInt('institute_id');
+  // Menu is static: show only implemented modules
+  Future<void> _loadDynamicMenu() async {
+    final preferences = await SharedPreferences.getInstance();
+    final roleId = preferences.getInt('role_id');
+    final instituteId = preferences.getInt('institute_id');
 
-  if (roleId == null || instituteId == null) {
-    setState(() {
-      _dynamicMenuItems = [];
-      _isLoadingMenu = false;
-      _menuLoadError = true;
-    });
-    return;
-  }
+    if (roleId == null || instituteId == null) {
+      setState(() {
+        _dynamicMenuItems = [];
+        _isLoadingMenu = false;
+        _menuLoadError = true;
+      });
+      return;
+    }
 
-  // Super Admin sees all implemented items
-  if (roleId == 1) {
-    setState(() {
-      _dynamicMenuItems = mobileMenuItems;
-      _isLoadingMenu = false;
-    });
-    return;
-  }
+    // Super Admin sees all implemented items
+    if (roleId == 1) {
+      setState(() {
+        _dynamicMenuItems = mobileMenuItems;
+        _isLoadingMenu = false;
+      });
+      return;
+    }
 
-  try {
-    final menusResponse = await _apiClient.getData(ApiEndPoints.roleMenus(roleId));
-    final modulesResponse =
-        await _apiClient.getData(ApiEndPoints.instituteModules(instituteId));
+    try {
+      final menusResponse = await _apiClient.getData(
+        ApiEndPoints.roleMenus(roleId),
+      );
+      final modulesResponse = await _apiClient.getData(
+        ApiEndPoints.instituteModules(instituteId),
+      );
 
-    // Allowed menu ids from backend
-    final allowedMenuIds = <int>{};
-    if (menusResponse.isSuccess && menusResponse.body is List) {
-      for (final item in menusResponse.body as List) {
-        if (item is Map<String, dynamic>) {
-          final dashboardMenu = item['dashboardMenu'];
-          if (dashboardMenu is Map<String, dynamic>) {
-            final menuUniqueId = dashboardMenu['menuUniqueId'];
-            if (menuUniqueId is int) allowedMenuIds.add(menuUniqueId);
+      // Allowed menu ids from backend
+      final allowedMenuIds = <int>{};
+      if (menusResponse.isSuccess && menusResponse.body is List) {
+        for (final item in menusResponse.body as List) {
+          if (item is Map<String, dynamic>) {
+            final dashboardMenu = item['dashboardMenu'];
+            if (dashboardMenu is Map<String, dynamic>) {
+              final menuUniqueId = dashboardMenu['menuUniqueId'];
+              if (menuUniqueId is int) allowedMenuIds.add(menuUniqueId);
+            }
           }
         }
       }
-    }
 
-    // Enabled modules for the institute
-    final enabledModules = <String>{};
-    if (modulesResponse.isSuccess && modulesResponse.body is List) {
-      for (final item in modulesResponse.body as List) {
-        if (item is Map<String, dynamic>) {
-          final menuTitles = item['menuTitles'];
-          if (menuTitles is List) {
-            for (final title in menuTitles) {
-              if (title is String && title != 'Unknown Module') {
-                enabledModules.add(title);
+      // Enabled modules for the institute
+      final enabledModules = <String>{};
+      if (modulesResponse.isSuccess && modulesResponse.body is List) {
+        for (final item in modulesResponse.body as List) {
+          if (item is Map<String, dynamic>) {
+            final menuTitles = item['menuTitles'];
+            if (menuTitles is List) {
+              for (final title in menuTitles) {
+                if (title is String && title != 'Unknown Module') {
+                  enabledModules.add(title);
+                }
               }
             }
           }
         }
       }
+      final hasValidModuleData = enabledModules.isNotEmpty;
+
+      // Show only implemented items that backend allows (alwaysAvailable items skip both checks)
+      final filteredItems =
+          mobileMenuItems.where((item) {
+            if (item.alwaysAvailable) return true;
+            final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
+            final isModuleEnabled =
+                hasValidModuleData
+                    ? enabledModules.contains(item.module)
+                    : true;
+            return isRoleAllowed && isModuleEnabled;
+          }).toList();
+
+      // Cache ids for error scenarios
+      await preferences.setStringList(
+        'cached_menu_ids',
+        filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
+      );
+
+      setState(() {
+        _dynamicMenuItems = filteredItems;
+        _isLoadingMenu = false;
+        _menuLoadError = false;
+      });
+    } catch (e) {
+      final cachedIds =
+          preferences.getStringList('cached_menu_ids') ?? const [];
+      final cachedItems =
+          mobileMenuItems
+              .where(
+                (i) =>
+                    i.alwaysAvailable ||
+                    cachedIds.contains(i.menuUniqueId.toString()),
+              )
+              .toList();
+      setState(() {
+        _dynamicMenuItems = cachedItems;
+        _isLoadingMenu = false;
+        _menuLoadError = true;
+      });
     }
-    final hasValidModuleData = enabledModules.isNotEmpty;
-
-    // Show only implemented items that backend allows
-    final filteredItems = mobileMenuItems.where((item) {
-      final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
-      final isModuleEnabled =
-          hasValidModuleData ? enabledModules.contains(item.module) : true;
-      return isRoleAllowed && isModuleEnabled;
-    }).toList();
-
-    // Cache ids for error scenarios
-    await preferences.setStringList(
-      'cached_menu_ids',
-      filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
-    );
-
-    setState(() {
-      _dynamicMenuItems = filteredItems;
-      _isLoadingMenu = false;
-      _menuLoadError = false;
-    });
-  } catch (e) {
-    // Fall back to cached ids
-    final cachedIds = preferences.getStringList('cached_menu_ids');
-    final cachedItems = (cachedIds == null || cachedIds.isEmpty)
-        ? <MobileMenuItem>[]
-        : mobileMenuItems
-            .where((i) => cachedIds.contains(i.menuUniqueId.toString()))
-            .toList();
-    setState(() {
-      _dynamicMenuItems = cachedItems;
-      _isLoadingMenu = false;
-      _menuLoadError = true;
-    });
   }
-}
 
   Future<void> _retryLoadMenu() async {
     setState(() {
@@ -240,7 +247,10 @@ Future<void> _loadDynamicMenu() async {
                 _instituteAddress,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: FacultyHomeMenuScreen.grey),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: FacultyHomeMenuScreen.grey,
+                ),
               ),
             ],
           ],
@@ -321,25 +331,39 @@ Future<void> _loadDynamicMenu() async {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined, size: 16, color: FacultyHomeMenuScreen.grey),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 16,
+                color: FacultyHomeMenuScreen.grey,
+              ),
               const SizedBox(width: 6),
               Text(
                 '${_currentDateTime.day} ${_getMonthName(_currentDateTime.month)} ${_currentDateTime.year}',
-                style: const TextStyle(fontSize: 13, color: FacultyHomeMenuScreen.grey),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: FacultyHomeMenuScreen.grey,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.access_time, size: 16, color: FacultyHomeMenuScreen.grey),
+              const Icon(
+                Icons.access_time,
+                size: 16,
+                color: FacultyHomeMenuScreen.grey,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   'Last login: ${_formatLastLogin(_lastLoginTime)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: FacultyHomeMenuScreen.grey),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: FacultyHomeMenuScreen.grey,
+                  ),
                 ),
               ),
             ],
@@ -351,9 +375,7 @@ Future<void> _loadDynamicMenu() async {
 
   Widget _buildMenuGrid() {
     if (_isLoadingMenu) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_dynamicMenuItems.isEmpty && _menuLoadError) {
@@ -369,10 +391,7 @@ Future<void> _loadDynamicMenu() async {
             const SizedBox(height: 16),
             const Text(
               'Could not load menu',
-              style: TextStyle(
-                color: FacultyHomeMenuScreen.dark,
-                fontSize: 16,
-              ),
+              style: TextStyle(color: FacultyHomeMenuScreen.dark, fontSize: 16),
             ),
             const SizedBox(height: 8),
             ElevatedButton(
@@ -392,10 +411,7 @@ Future<void> _loadDynamicMenu() async {
       return const Center(
         child: Text(
           'No menu items available',
-          style: TextStyle(
-            color: FacultyHomeMenuScreen.grey,
-            fontSize: 14,
-          ),
+          style: TextStyle(color: FacultyHomeMenuScreen.grey, fontSize: 14),
         ),
       );
     }
@@ -404,12 +420,14 @@ Future<void> _loadDynamicMenu() async {
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
         // Account for outer padding (16px each side) and inner padding (4px each side)
-        final availableWidth = screenWidth - 40; // 16 outer + 8 inner + 16 outer
-        final cardWidth = (availableWidth - 11) / 2; // Subtract spacing, divide by 2
-        
+        final availableWidth =
+            screenWidth - 40; // 16 outer + 8 inner + 16 outer
+        final cardWidth =
+            (availableWidth - 11) / 2; // Subtract spacing, divide by 2
+
         // Always show Dashboard card first (static, always visible)
         final dashboardCard = _buildDashboardCard(cardWidth);
-        
+
         // Group items by module
         final itemsByModule = <String, List<MobileMenuItem>>{};
         for (final item in _dynamicMenuItems) {
@@ -417,9 +435,15 @@ Future<void> _loadDynamicMenu() async {
         }
 
         // Build module sections
-        final moduleSections = itemsByModule.entries.map((entry) {
-          return _buildModuleSection(entry.key, entry.value, cardWidth, screenWidth);
-        }).toList();
+        final moduleSections =
+            itemsByModule.entries.map((entry) {
+              return _buildModuleSection(
+                entry.key,
+                entry.value,
+                cardWidth,
+                screenWidth,
+              );
+            }).toList();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,7 +478,8 @@ Future<void> _loadDynamicMenu() async {
       },
     );
   }
-Widget _buildDashboardCard(double cardWidth) {
+
+  Widget _buildDashboardCard(double cardWidth) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Material(
@@ -536,7 +561,12 @@ Widget _buildDashboardCard(double cardWidth) {
     );
   }
 
-  Widget _buildModuleSection(String moduleName, List<MobileMenuItem> items, double cardWidth, double screenWidth) {
+  Widget _buildModuleSection(
+    String moduleName,
+    List<MobileMenuItem> items,
+    double cardWidth,
+    double screenWidth,
+  ) {
     final isExpanded = _expandedModules.contains(moduleName);
     final moduleInfo = _getModuleInfo(moduleName);
 
@@ -578,7 +608,11 @@ Widget _buildDashboardCard(double cardWidth) {
                     color: moduleInfo['color'] as Color,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(moduleInfo['icon'] as IconData, color: Colors.white, size: 22),
+                  child: Icon(
+                    moduleInfo['icon'] as IconData,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -611,7 +645,9 @@ Widget _buildDashboardCard(double cardWidth) {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
-                    isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
                     color: const Color(0xFF64748B),
                     size: 20,
                   ),
@@ -653,7 +689,10 @@ Widget _buildDashboardCard(double cardWidth) {
       case 'Scholarship':
         return {'icon': Icons.school, 'color': const Color(0xFFF59E0B)};
       case 'Authorization':
-        return {'icon': Icons.admin_panel_settings, 'color': const Color(0xFF6366F1)};
+        return {
+          'icon': Icons.admin_panel_settings,
+          'color': const Color(0xFF6366F1),
+        };
       case 'Settings':
         return {'icon': Icons.settings, 'color': const Color(0xFF64748B)};
       case 'Payroll':
@@ -767,12 +806,16 @@ Widget _buildDashboardCard(double cardWidth) {
     );
   }
 
-  Widget _buildCardsInRows(List<MobileMenuItem> items, double cardWidth, double screenWidth) {
+  Widget _buildCardsInRows(
+    List<MobileMenuItem> items,
+    double cardWidth,
+    double screenWidth,
+  ) {
     final rows = <Widget>[];
     for (int i = 0; i < items.length; i += 2) {
       final leftItem = items[i];
       final rightItem = i + 1 < items.length ? items[i + 1] : null;
-      
+
       rows.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 11),
@@ -795,9 +838,7 @@ Widget _buildDashboardCard(double cardWidth) {
         ),
       );
     }
-    return Column(
-      children: rows,
-    );
+    return Column(children: rows);
   }
 
   void _navigateToRoute(String routeName) {
@@ -814,25 +855,21 @@ Widget _buildDashboardCard(double cardWidth) {
       case '/mark-attendance':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => const MarkAttendanceScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const MarkAttendanceScreen()),
         );
         break;
       case '/create-syllabus':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => const CreateSyllabusScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const CreateSyllabusScreen()),
         );
         break;
       case '/elearning-workarea':
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                UserWorkAreaScreen(onCardTap: _onWorkAreaCardTap),
+            builder:
+                (context) => UserWorkAreaScreen(onCardTap: _onWorkAreaCardTap),
           ),
         );
         break;
@@ -857,43 +894,44 @@ Widget _buildDashboardCard(double cardWidth) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SubjectSelectionScreen(
-          moduleName: moduleName,
-          onSubjectTap: (subject) {
-            if (page == 'assignment') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AssignmentListScreen(subject: subject),
-                ),
-              );
-              return;
-            }
-            if (page == 'teachingplan') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => TeachingPlanScreen(subject: subject),
-                ),
-              );
-              return;
-            }
-            if (page == 'annoucement') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AnnouncementListScreen(subject: subject),
-                ),
-              );
-              return;
-            }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$moduleName for ${subject.subjectName}'),
-              ),
-            );
-          },
-        ),
+        builder:
+            (context) => SubjectSelectionScreen(
+              moduleName: moduleName,
+              onSubjectTap: (subject) {
+                if (page == 'assignment') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AssignmentListScreen(subject: subject),
+                    ),
+                  );
+                  return;
+                }
+                if (page == 'teachingplan') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => TeachingPlanScreen(subject: subject),
+                    ),
+                  );
+                  return;
+                }
+                if (page == 'annoucement') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AnnouncementListScreen(subject: subject),
+                    ),
+                  );
+                  return;
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('$moduleName for ${subject.subjectName}'),
+                  ),
+                );
+              },
+            ),
       ),
     );
   }
@@ -953,11 +991,7 @@ class _MenuCard extends StatelessWidget {
                     ),
                     child: Icon(icon, color: color, size: 22),
                   ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: color,
-                    size: 18,
-                  ),
+                  Icon(Icons.arrow_forward_rounded, color: color, size: 18),
                 ],
               ),
               const SizedBox(height: 8),
