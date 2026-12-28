@@ -9,7 +9,6 @@ import 'broadcast_form_event.dart';
 import 'broadcast_form_state.dart';
 
 /// Loads the faculty's allotted courses and creates a broadcast.
-/// The backend re-checks allotment, programme access and validity.
 class BroadcastFormBloc extends Bloc<BroadcastFormEvent, BroadcastFormState> {
   BroadcastFormBloc({ApiClient? apiClient})
       : _apiClient = apiClient ?? ApiClient(),
@@ -54,16 +53,20 @@ class BroadcastFormBloc extends Bloc<BroadcastFormEvent, BroadcastFormState> {
 
     emit(BroadcastFormReady(current.courses, submitting: true));
     try {
-      final response = await _apiClient.postData(
+      // Backend expects multipart: JSON part "request" + optional "attachment"
+      final response = await _apiClient.sendMultipart(
+        'POST',
         ApiEndPoints.broadcasts,
-        authenticated: true,
-        body: {
+        jsonField: 'request',
+        jsonAsBlob: true,
+        json: {
           'title': event.title.trim(),
           'message': event.message.trim(),
           'courseId': event.course.courseId,
           'academicSessionId': event.course.academicSessionId,
           'validTill': toBroadcastApiDateTime(event.validTill),
         },
+        file: event.attachment,
       );
       final error = ApiChecker.checkApi(response);
       if (error != null) {

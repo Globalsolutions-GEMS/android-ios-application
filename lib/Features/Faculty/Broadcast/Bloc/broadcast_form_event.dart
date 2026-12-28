@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../model/broadcast_model.dart';
@@ -17,10 +19,12 @@ class SubmitBroadcast extends BroadcastFormEvent {
     required this.title,
     required this.message,
     required this.validTill,
+    this.attachment,
   });
 
   final BroadcastCourse course;
   final String title;
   final String message;
   final DateTime validTill;
+  final File? attachment;
 }

@@ -6,24 +6,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../Bloc/broadcast_bloc.dart';
 import '../Bloc/broadcast_event.dart';
 import '../Bloc/broadcast_state.dart';
+import '../model/broadcast_format.dart';
 import '../model/broadcast_model.dart';
+import 'broadcast_detail_screen.dart';
 
 const Color _primary = Color(0xFF7656E8);
+const Color _tint = Color(0xFFF1EDFF);
 const Color _page = Color(0xFFF6F7FB);
 const Color _ink = Color(0xFF0F172A);
 const Color _muted = Color(0xFF64748B);
 const Color _border = Color(0xFFE8ECF2);
 const Color _red = Color(0xFFDC2626);
+const Color _green = Color(0xFF16A34A);
+const Color _greenBg = Color(0xFFDCFCE7);
+const Color _orange = Color(0xFFEA580C);
+const Color _orangeBg = Color(0xFFFFF1E6);
+const Color _greyBg = Color(0xFFF1F5F9);
 
-/// dd/MM/yyyy, 3:30 PM
-String _formatDateTime(DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
-  final period = d.hour >= 12 ? 'PM' : 'AM';
-  return '${two(d.day)}/${two(d.month)}/${d.year}, $hour:${two(d.minute)} $period';
-}
-
-/// Student: broadcasts for own programme and course.
+/// Student: broadcast feed for own programme and course.
 class StudentBroadcastScreen extends StatefulWidget {
   const StudentBroadcastScreen({super.key});
 
@@ -41,7 +41,7 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
   void initState() {
     super.initState();
     _reload();
-    // Re-check expiry while the screen stays open.
+    // Re-check expiry / "time left" while the screen stays open.
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
@@ -56,6 +56,13 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
   }
 
   void _reload() => _bloc.add(const LoadStudentBroadcasts());
+
+  void _open(StudentBroadcastItem b) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => StudentBroadcastDetailScreen(item: b)),
+    );
+  }
 
   TextStyle _style(double size, [Color color = _ink, FontWeight? weight]) =>
       TextStyle(fontSize: size, color: color, fontWeight: weight);
@@ -72,6 +79,7 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
     return Scaffold(
       backgroundColor: _page,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         elevation: 0,
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
@@ -129,11 +137,23 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 44, color: _muted),
-            const SizedBox(height: 12),
-            Text(title, style: _style(16, _ink, FontWeight.w600)),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: _tint,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 34, color: _primary),
+            ),
+            const SizedBox(height: 16),
+            Text(title, style: _style(16, _ink, FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(subtitle, textAlign: TextAlign.center, style: _style(13, _muted)),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: _style(13, _muted),
+            ),
           ],
         ),
       ),
@@ -152,13 +172,16 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
     }
 
     final q = _query.trim().toLowerCase();
-    final visible = q.isEmpty
-        ? active
-        : active
-            .where((b) =>
-                b.title.toLowerCase().contains(q) ||
-                b.message.toLowerCase().contains(q))
-            .toList();
+    final visible =
+        q.isEmpty
+            ? active
+            : active
+                .where(
+                  (b) =>
+                      b.title.toLowerCase().contains(q) ||
+                      b.message.toLowerCase().contains(q),
+                )
+                .toList();
 
     return Column(
       children: [
@@ -171,56 +194,66 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
             decoration: InputDecoration(
               hintText: 'Search broadcasts',
               prefixIcon: const Icon(Icons.search_rounded, color: _muted),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.close_rounded, color: _muted),
-                      onPressed: () {
-                        _search.clear();
-                        setState(() => _query = '');
-                      },
-                    ),
+              suffixIcon:
+                  _query.isEmpty
+                      ? null
+                      : IconButton(
+                        icon: const Icon(Icons.close_rounded, color: _muted),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
               filled: true,
               fillColor: Colors.white,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: _border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: _border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: _primary),
-              ),
+              border: _searchBorder(_border),
+              enabledBorder: _searchBorder(_border),
+              focusedBorder: _searchBorder(_primary),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              visible.length == 1
+                  ? '1 active broadcast'
+                  : '${visible.length} active broadcasts',
+              style: _style(12.5, _muted, FontWeight.w600),
             ),
           ),
         ),
         Expanded(
-          child: visible.isEmpty
-              ? _message(
-                  Icons.search_off_rounded,
-                  'No matching broadcasts',
-                  'Try a different word.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  itemCount: visible.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _card(visible[i]),
-                ),
+          child:
+              visible.isEmpty
+                  ? _message(
+                    Icons.search_off_rounded,
+                    'No matching broadcasts',
+                    'Try a different word.',
+                  )
+                  : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                    itemCount: visible.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) => _card(visible[i]),
+                  ),
         ),
       ],
     );
   }
 
+  OutlineInputBorder _searchBorder(Color c) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: c),
+  );
+
   // ---------- card ----------
 
-  Widget _chip(IconData? icon, String text, Color bg, Color fg) {
+  Widget _pill(String text, Color bg, Color fg, {IconData? icon}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: _box(bg, 20),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -234,7 +267,7 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _style(11.5, fg, FontWeight.w600),
+              style: _style(11.5, fg, FontWeight.w700),
             ),
           ),
         ],
@@ -242,107 +275,129 @@ class _StudentBroadcastScreenState extends State<StudentBroadcastScreen> {
     );
   }
 
+  Widget _avatar(String? name) {
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: _tint, shape: BoxShape.circle),
+      child: Text(
+        broadcastInitials(name),
+        style: _style(14, _primary, FontWeight.w800),
+      ),
+    );
+  }
+
   Widget _card(StudentBroadcastItem b) {
     final faculty = (b.facultyName ?? '').trim();
+    final soon = broadcastEndsSoon(b.validTill);
+
     return Material(
       color: Colors.transparent,
       child: Ink(
-        decoration: _box(Colors.white, 14, border: _border),
+        decoration: _box(Colors.white, 16, border: _border),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _showDetails(b),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _open(b),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    _avatar(faculty),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            faculty.isEmpty ? 'Faculty' : faculty,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _style(13.5, _ink, FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            b.createdAt == null
+                                ? 'Broadcast'
+                                : 'Posted ${broadcastTimeAgo(b.createdAt!)}',
+                            style: _style(12, _muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (broadcastIsNew(b.createdAt))
+                      _pill('NEW', _primary, Colors.white),
+                  ],
+                ),
+                if (b.hasAttachment) ...[
+                  const SizedBox(height: 10),
+                  _pill(
+                    b.attachmentName ?? 'Attachment',
+                    _greyBg,
+                    _muted,
+                    icon: Icons.attach_file_rounded,
+                  ),
+                ],
+                const SizedBox(height: 14),
                 Text(
                   b.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: _style(15, _ink, FontWeight.w700),
+                  style: _style(
+                    16.5,
+                    _ink,
+                    FontWeight.w800,
+                  ).copyWith(height: 1.25),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   b.message,
-                  maxLines: 3,
+                  maxLines: 4,
                   overflow: TextOverflow.ellipsis,
-                  style: _style(13, _muted),
+                  style: _style(13.5, _muted).copyWith(height: 1.45),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                const SizedBox(height: 14),
+                Row(
                   children: [
-                    _chip(null, b.courseName, const Color(0xFFF5F3FF), _primary),
-                    if (faculty.isNotEmpty)
-                      _chip(Icons.person_outline_rounded, faculty,
-                          const Color(0xFFF1F5F9), _muted),
+                    Flexible(
+                      child: _pill(
+                        b.courseName,
+                        _tint,
+                        _primary,
+                        icon: Icons.menu_book_outlined,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _pill(
+                      broadcastTimeLeft(b.validTill),
+                      soon ? _orangeBg : _greenBg,
+                      soon ? _orange : _green,
+                      icon: Icons.schedule_rounded,
+                    ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: _border),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded, size: 15, color: _muted),
-                    const SizedBox(width: 6),
                     Text(
-                      'Valid till ${_formatDateTime(b.validTill)}',
-                      style: _style(12, _muted),
+                      'Read full notice',
+                      style: _style(13, _primary, FontWeight.w700),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: _primary,
                     ),
                   ],
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ---------- details ----------
-
-  void _showDetails(StudentBroadcastItem b) {
-    Widget row(String label, String? value) {
-      if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 90, child: Text(label, style: _style(12.5, _muted))),
-            Expanded(child: Text(value, style: _style(12.5, _ink))),
-          ],
-        ),
-      );
-    }
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(b.title, style: _style(17, _ink, FontWeight.w700)),
-              const SizedBox(height: 12),
-              SelectableText(b.message, style: _style(14, _ink)),
-              const SizedBox(height: 12),
-              const Divider(height: 1, color: _border),
-              row('From', b.facultyName),
-              row('Course', b.courseName),
-              row('Programme', b.programmeName),
-              row('Session', b.academicSessionName),
-              row('Posted',
-                  b.createdAt == null ? null : _formatDateTime(b.createdAt!)),
-              row('Valid till', _formatDateTime(b.validTill)),
-            ],
           ),
         ),
       ),

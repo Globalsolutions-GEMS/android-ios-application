@@ -42,7 +42,7 @@ class BroadcastCourse {
   }
 }
 
-/// One broadcast (faculty list and student list use the same shape).
+/// One broadcast of the faculty list.
 class BroadcastItem {
   const BroadcastItem({
     required this.id,
@@ -57,6 +57,10 @@ class BroadcastItem {
     this.facultyName,
     this.expiredAt,
     this.createdAt,
+    this.hasAttachment = false,
+    this.attachmentName,
+    this.attachmentType,
+    this.attachmentSize,
   });
 
   final int id;
@@ -71,27 +75,35 @@ class BroadcastItem {
   final bool isExpired;
   final DateTime? expiredAt;
   final DateTime? createdAt;
+  final bool hasAttachment;
+  final String? attachmentName;
+  final String? attachmentType;
+  final int? attachmentSize;
 
   /// Flag OR date: stays correct even before the backend job runs.
   bool get expired => isExpired || !validTill.isAfter(DateTime.now());
 
   factory BroadcastItem.fromJson(Map<String, dynamic> json) {
-    final json0 = _map(json);
+    final j = _map(json);
     return BroadcastItem(
-      id: _toInt(json0['id']),
-      title: json0['title']?.toString() ?? '',
-      message: json0['message']?.toString() ?? '',
-      programmeName: json0['programmeName']?.toString() ?? '',
-      courseName: json0['courseName']?.toString() ?? '',
-      academicSessionName: json0['academicSessionName']?.toString(),
-      facultyName: json0['facultyName']?.toString(),
-      validFrom: DateTime.tryParse(json0['validFrom']?.toString() ?? '') ??
+      id: _toInt(j['id']),
+      title: j['title']?.toString() ?? '',
+      message: j['message']?.toString() ?? '',
+      programmeName: j['programmeName']?.toString() ?? '',
+      courseName: j['courseName']?.toString() ?? '',
+      academicSessionName: j['academicSessionName']?.toString(),
+      facultyName: j['facultyName']?.toString(),
+      validFrom: DateTime.tryParse(j['validFrom']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      validTill: DateTime.tryParse(json0['validTill']?.toString() ?? '') ??
+      validTill: DateTime.tryParse(j['validTill']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      isExpired: json0['isExpired'] == true,
-      expiredAt: DateTime.tryParse(json0['expiredAt']?.toString() ?? ''),
-      createdAt: DateTime.tryParse(json0['createdAt']?.toString() ?? ''),
+      isExpired: j['isExpired'] == true,
+      expiredAt: DateTime.tryParse(j['expiredAt']?.toString() ?? ''),
+      createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+      hasAttachment: j['hasAttachment'] == true,
+      attachmentName: j['attachmentName']?.toString(),
+      attachmentType: j['attachmentType']?.toString(),
+      attachmentSize: _toIntOrNull(j['attachmentSize']),
     );
   }
 }
