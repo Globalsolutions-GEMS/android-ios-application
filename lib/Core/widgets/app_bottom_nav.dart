@@ -8,16 +8,17 @@ class AppBottomNav extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onSelected,
-        required this.role,
+    required this.role,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-   final NavRole role;
+  final NavRole role;
 
   List<NavigationDestination> get _destinations {
     switch (role) {
       case NavRole.faculty:
+      case NavRole.student:
         return const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -25,45 +26,17 @@ class AppBottomNav extends StatelessWidget {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.book_outlined),
-            selectedIcon: Icon(Icons.book_rounded),
-            label: 'Subjects',
+            icon: Icon(Icons.rss_feed_outlined),
+            selectedIcon: Icon(Icons.rss_feed_rounded),
+            label: 'Broadcast',
           ),
           NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today_rounded),
-            label: 'Schedule',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Attendance',
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard_rounded),
+            label: 'Dashboard',
           ),
         ];
-            case NavRole.student:
-        return const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups_rounded),
-            label: 'Classes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.workspace_premium_outlined),
-            selectedIcon: Icon(Icons.workspace_premium_rounded),
-            label: 'Academics',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Attendance',
-          ),
-        ];
-            case NavRole.admin:
+      case NavRole.admin:
         return const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -101,24 +74,21 @@ class AppBottomNav extends StatelessWidget {
         indicatorColor: AppTheme.primaryViolet.withOpacity(0.12),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color:
-                states.contains(WidgetState.selected)
-                    ? AppTheme.primaryViolet
-                    : const Color(0xFF64748B),
+            color: states.contains(WidgetState.selected)
+                ? AppTheme.primaryViolet
+                : const Color(0xFF64748B),
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 12,
             fontFamily: 'Nunito',
-            fontWeight:
-                states.contains(WidgetState.selected)
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-            color:
-                states.contains(WidgetState.selected)
-                    ? AppTheme.primaryViolet
-                    : const Color(0xFF64748B),
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? AppTheme.primaryViolet
+                : const Color(0xFF64748B),
           ),
         ),
       ),
