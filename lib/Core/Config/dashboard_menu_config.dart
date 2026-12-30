@@ -9,6 +9,7 @@ class MobileMenuItem {
     required this.module,
     required this.routeName,
     this.icon,
+    this.alwaysAvailable = false,
   });
 
   final int menuUniqueId;
@@ -16,6 +17,9 @@ class MobileMenuItem {
   final String module;
   final String routeName;
   final IconData? icon;
+
+  /// true = role/module menu check skip, hamesha dikhta hai (web menu ID nahi chahiye).
+  final bool alwaysAvailable;
 }
 
 /// Implemented menu items. Add a new item here when a new screen is built.

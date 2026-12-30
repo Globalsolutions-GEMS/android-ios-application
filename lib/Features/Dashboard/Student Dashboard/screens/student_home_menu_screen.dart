@@ -18,8 +18,18 @@ const Color _dark = Color(0xFF0F172A);
 const Color _background = Color(0xFFF6F7FB);
 
 const List<String> _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 class StudentHomeMenuScreen extends StatelessWidget {
@@ -91,10 +101,12 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
 
   String _courseInfo(Map<String, dynamic> s) {
     final course = s['course'] is Map ? s['course'] as Map : const {};
-    final section = s['section'] is Map ? (s['section'] as Map)['sectionName'] : null;
-    final session = s['academicSession'] is Map
-        ? (s['academicSession'] as Map)['sessionName']
-        : null;
+    final section =
+        s['section'] is Map ? (s['section'] as Map)['sectionName'] : null;
+    final session =
+        s['academicSession'] is Map
+            ? (s['academicSession'] as Map)['sessionName']
+            : null;
     return [
       course['shortName'] ?? course['courseName'],
       if (section != null) 'Section $section',
@@ -106,17 +118,18 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
+  // Open screen by menu key (see student_menu_config.dart)
   void _openMenu(String key) {
     switch (key) {
       case 'assignments':
-        _open(const StudentWorkspaceScreen(
-          activity: StudentActivity.assignments,
-        ));
+        _open(
+          const StudentWorkspaceScreen(activity: StudentActivity.assignments),
+        );
         break;
       case 'teaching_plan':
-        _open(const StudentWorkspaceScreen(
-          activity: StudentActivity.teachingPlan,
-        ));
+        _open(
+          const StudentWorkspaceScreen(activity: StudentActivity.teachingPlan),
+        );
         break;
       case 'announcements':
         _open(const StudentWorkspaceScreen(
@@ -162,9 +175,10 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
       case 'Attendance':
         return _MenuItem(
           title: item.title,
-          subtitle: item.key == 'scan_qr'
-              ? 'Mark your attendance'
-              : 'Subject wise and records',
+          subtitle:
+              item.key == 'scan_qr'
+                  ? 'Mark your attendance'
+                  : 'Subject wise and records',
           icon: item.icon,
           color: const Color(0xFF0EA5E9),
           tint: const Color(0xFFE0F2FE),

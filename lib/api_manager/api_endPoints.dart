@@ -131,6 +131,7 @@ class ApiEndPoints {
   static String studentDashboardFeeReceipts(int studentId, int courseId) =>
       '/student/dashboard/fee-receipts?studentId=$studentId&courseId=$courseId';
   static String studentDashboardOtherFees(int studentId, int courseId) =>
+  static String studentDashboardOtherFees(int studentId, int courseId) =>
       '/student-dashboard/other-fees?studentId=$studentId&courseId=$courseId';
   static String studentDashboardCertificates(int studentId, int courseId) =>
       '/student-dashboard/certificates?studentId=$studentId&courseId=$courseId';
@@ -163,5 +164,6 @@ class ApiEndPoints {
   static const String facultyBroadcasts = '/api/broadcasts/faculty';
   static const String studentBroadcasts = '/api/broadcasts/student';
   static String broadcastById(int id) => '/api/broadcasts/$id';
+  static String broadcastAttachment(int id) => '/api/broadcasts/$id/attachment';
   static String broadcastAttachment(int id) => '/api/broadcasts/$id/attachment';
 }
