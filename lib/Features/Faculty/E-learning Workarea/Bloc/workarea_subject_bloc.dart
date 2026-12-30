@@ -7,13 +7,11 @@ import 'package:erp_app/api_manager/api_checker.dart';
 import 'package:erp_app/api_manager/api_client.dart';
 import 'package:erp_app/api_manager/api_endPoints.dart';
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Model/faculty_dashboard_model.dart';
-
+import 'package:flutter/foundation.dart';
 import '../model/workarea_subject_model.dart';
 import 'workarea_subject_event.dart';
 import 'workarea_subject_state.dart';
 
-/// Loads the logged-in faculty's subject allotments for the current
-/// academic session (GET /allotments/all) and exposes them as
 /// [WorkAreaSubject] cards for the workarea subject-selection screen.
 class WorkAreaSubjectBloc
     extends Bloc<WorkAreaSubjectEvent, WorkAreaSubjectState> {
@@ -43,9 +41,6 @@ class WorkAreaSubjectBloc
         );
         return;
       }
-
-      // Web first finds the active attendance session config; with none
-      // active it shows no subjects at all.
       final activeConfig = await _fetchActiveAttendanceConfig();
       if (activeConfig == null) {
         emit(
@@ -116,8 +111,7 @@ class WorkAreaSubjectBloc
     }
   }
 
-  /// Active config, or null when none. Throws when the API call fails.
-  /// Backend returns configs of the logged-in institute only.
+
   Future<Map<String, dynamic>?> _fetchActiveAttendanceConfig() async {
     final response = await _apiClient.getData(
       ApiEndPoints.attendanceSessionConfigAll,
@@ -145,10 +139,6 @@ class WorkAreaSubjectBloc
     return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 
-  /// Same source as web: the academic session configured for the logged-in
-  /// institute in GET /project-configuration (`config.institute.id` ==
-  /// institute, session in `config.sessionId`). Falls back to the saved
-  /// preference, then the active session from GET /academicsession.
   Future<int?> _resolveSessionId(SharedPreferences preferences) async {
     final instituteId = preferences.getInt('institute_id');
     if (instituteId != null) {

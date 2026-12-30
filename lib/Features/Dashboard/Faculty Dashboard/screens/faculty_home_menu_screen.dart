@@ -6,13 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/screens/faculty_dashboard_screen.dart';
 import 'package:erp_app/Features/Faculty/Attendance/screens/mark_attendance_screen.dart';
 import 'package:erp_app/Features/Faculty/Syllabus Upload/screens/create_syllabus_screen.dart';
-import 'package:erp_app/Features/Faculty/E-learning Workarea/screens/workarea_screen.dart';
 import 'package:erp_app/Features/Faculty/E-learning Workarea/screens/subject_selection_screen.dart';
 import 'package:erp_app/Features/Faculty/Assignment/screens/assignment_list_screen.dart';
 import 'package:erp_app/Features/Faculty/Teaching plan/screens/teaching_plan_screen.dart';
 import 'package:erp_app/Features/Faculty/Announcement/screens/announcement_list_screen.dart';
 import 'package:erp_app/api_manager/api_client.dart';
 import 'package:erp_app/api_manager/api_endPoints.dart';
+import 'package:erp_app/Core/widgets/institute_logo.dart';
 
 enum FacultyMenuItem {
   dashboard,
@@ -23,9 +23,6 @@ enum FacultyMenuItem {
   reports,
 }
 
-/// Faculty home/menu screen.
-///
-/// Pass [onMenuTap] to connect each card to its existing screen.
 class FacultyHomeMenuScreen extends StatefulWidget {
   const FacultyHomeMenuScreen({super.key, this.onMenuTap});
 
@@ -135,7 +132,6 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
       }
       final hasValidModuleData = enabledModules.isNotEmpty;
 
-    // Show only implemented items that backend allows
     final filteredItems = mobileMenuItems.where((item) {
       final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
       final isModuleEnabled =
@@ -222,31 +218,41 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: FacultyHomeMenuScreen.background,
-      appBar: AppBar(
+          appBar: AppBar(
         toolbarHeight: 76,
         titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+        title: Row(
           children: [
-            Text(
-              _instituteName.isNotEmpty ? _instituteName : 'Institute',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            if (_instituteAddress.trim().isNotEmpty) ...[
-              Text(
-                _instituteAddress,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: FacultyHomeMenuScreen.grey,
-                ),
+            const InstituteLogo(size: 55),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _instituteName.isNotEmpty ? _instituteName : 'Institute',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (_instituteAddress.trim().isNotEmpty)
+                    Text(
+                      _instituteAddress,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: FacultyHomeMenuScreen.grey,
+                      ),
+                    ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
         actions: [
@@ -272,68 +278,38 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: AppTheme.primaryViolet,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: FacultyHomeMenuScreen.dark,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
+ 
 
   Widget _buildWelcomeCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: AppTheme.primaryViolet.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Welcome back,',
-            style: TextStyle(fontSize: 16, color: FacultyHomeMenuScreen.dark),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _facultyName.isNotEmpty ? '$_facultyName!' : 'Faculty!',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: FacultyHomeMenuScreen.dark,
-            ),
-          ),
-          const SizedBox(height: 8),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              const Icon(
-                Icons.calendar_today_outlined,
-                size: 16,
-                color: FacultyHomeMenuScreen.grey,
+              const Text(
+                'Welcome back,',
+                style: TextStyle(fontSize: 11, color: FacultyHomeMenuScreen.dark),
               ),
-              const SizedBox(width: 6),
-              Text(
-                '${_currentDateTime.day} ${_getMonthName(_currentDateTime.month)} ${_currentDateTime.year}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: FacultyHomeMenuScreen.grey,
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  _facultyName.isNotEmpty ? '$_facultyName!' : 'Faculty!',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: FacultyHomeMenuScreen.dark,
+                  ),
                 ),
               ),
             ],
@@ -341,12 +317,9 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(
-                Icons.access_time,
-                size: 16,
-                color: FacultyHomeMenuScreen.grey,
-              ),
-              const SizedBox(width: 6),
+              const Icon(Icons.access_time,
+                  size: 13, color: FacultyHomeMenuScreen.grey),
+              const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   'Last login: ${_formatLastLogin(_lastLoginTime)}',
@@ -464,88 +437,6 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
     );
   }
 
-  Widget _buildDashboardCard(double cardWidth) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: () => _navigateToRoute('/faculty-dashboard'),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x0A0F172A),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF7656E8),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.space_dashboard_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Dashboard',
-                        style: TextStyle(
-                          color: Color(0xFF1E293B),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Lectures and progress',
-                        style: TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Color(0xFF64748B),
-                    size: 20,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildModuleSection(
     String moduleName,
     List<MobileMenuItem> items,
@@ -554,101 +445,120 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
   ) {
     final isExpanded = _expandedModules.contains(moduleName);
     final moduleInfo = _getModuleInfo(moduleName);
+    final moduleColor = moduleInfo['color'] as Color;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Module header (tap to expand/collapse)
         GestureDetector(
           onTap: () {
             setState(() {
               if (isExpanded) {
                 _expandedModules.remove(moduleName);
               } else {
-                _expandedModules.add(moduleName);
+                _expandedModules
+                  ..clear()
+                  ..add(moduleName);
               }
             });
           },
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
-              boxShadow: [
+              border: Border.all(
+                color: isExpanded
+                    ? moduleColor.withValues(alpha: 0.5)
+                    : const Color(0xFFE2E8F0),
+                width: 1,
+              ),
+              boxShadow: const [
                 BoxShadow(
-                  color: const Color(0x0A0F172A),
+                  color: Color(0x0A0F172A),
                   blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  offset: Offset(0, 2),
                 ),
               ],
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: moduleInfo['color'] as Color,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    moduleInfo['icon'] as IconData,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        moduleName,
-                        style: const TextStyle(
-                          color: Color(0xFF1E293B),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(width: 4, color: moduleColor),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: moduleColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Icon(
+                              moduleInfo['icon'] as IconData,
+                              color: moduleColor,
+                              size: 18,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  moduleName,
+                                  style: const TextStyle(
+                                    color: Color(0xFF1E293B),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  '${items.length} options',
+                                  style: const TextStyle(
+                                    color: Color(0xFF64748B),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: moduleColor.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              isExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: moduleColor,
+                              size: 18,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${items.length} options',
-                        style: TextStyle(
-                          color: const Color(0xFF64748B),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: const Color(0xFF64748B),
-                    size: 20,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        // Module items (shown when expanded with original card layout in 2x2 grid)
+        const SizedBox(height: 6),
         if (isExpanded)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: _buildCardsInRows(items, cardWidth, screenWidth),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
       ],
     );
   }
@@ -849,26 +759,18 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
           MaterialPageRoute(builder: (context) => const CreateSyllabusScreen()),
         );
         break;
-      case '/elearning-workarea':
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) => UserWorkAreaScreen(onCardTap: _onWorkAreaCardTap),
-          ),
-        );
-        break;
+      case '/elearning-assignment':
+  _openWorkAreaSubjects(moduleName: 'Assignments', page: 'assignment');
+  break;
+case '/elearning-teaching-plan':
+  _openWorkAreaSubjects(moduleName: 'Teaching Plan', page: 'teachingplan');
+  break;
+case '/elearning-announcement':
+  _openWorkAreaSubjects(moduleName: 'Announcements', page: 'annoucement');
+  break;
       default:
         // For other routes, pass to callback
         widget.onMenuTap?.call(FacultyMenuItem.dashboard);
-    }
-  }
-
-  void _onWorkAreaCardTap(WorkAreaItem item) {
-    if (item.page == 'teachingplan' ||
-        item.page == 'assignment' ||
-        item.page == 'annoucement') {
-      _openWorkAreaSubjects(moduleName: item.title, page: item.page);
     }
   }
 
@@ -943,20 +845,20 @@ class _MenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: const Color(0xFFF0F1F5)),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x080F172A),
-                blurRadius: 10,
-                offset: Offset(0, 3),
+                blurRadius: 8,
+                offset: Offset(0, 2),
               ),
             ],
           ),
@@ -968,36 +870,40 @@ class _MenuCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: 39,
-                    height: 39,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: tint,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(icon, color: color, size: 22),
+                    child: Icon(icon, color: color, size: 18),
                   ),
-                  Icon(Icons.arrow_forward_rounded, color: color, size: 18),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: color,
+                    size: 16,
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 title,
                 maxLines: 2,
-                overflow: TextOverflow.visible,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: FacultyHomeMenuScreen.dark,
-                  fontSize: 13.5,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.visible,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: FacultyHomeMenuScreen.grey,
-                  fontSize: 10.5,
+                  fontSize: 10,
                   height: 1.25,
                 ),
               ),

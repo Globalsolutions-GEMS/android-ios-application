@@ -19,10 +19,11 @@ class ApiClient {
 
   // static String get baseUrl {
   //   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
+
   //   // This is the development machine's Wi-Fi address for physical Android devices.
   //   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-  //      // return 'http://192.168.31.115:8080';
-  //     return 'http://192.168.31.56:8081';
+  //     //  return 'http://192.168.31.114:8080';
+  //     // return 'http://192.168.31.56:8080';
   //   }
   //   return 'http://localhost:8080';
   // }
@@ -31,8 +32,8 @@ class ApiClient {
     if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
 
     //  Live server URL
-    //return 'https://backsuite360.globsolutions.in';
-     return 'https://erpbe.globsolutions.in';
+    // return 'https://backsuite360.globsolutions.in';
+    return 'https://erpbe.globsolutions.in';
   }
 
   static const Duration _timeout = Duration(seconds: 10);
@@ -197,6 +198,30 @@ class ApiClient {
       final token = preferences.getString('auth_token') ?? '';
       final response = await _client
           .put(
+            Uri.parse('$baseUrl$path'),
+            headers: {
+              'Content-Type': 'application/json',
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(body ?? const <String, dynamic>{}),
+          )
+          .timeout(const Duration(seconds: 30));
+      return _toResponse(response);
+    } on TimeoutException {
+      return _networkFailure('Request timed out. Please try again.');
+    } on http.ClientException catch (error) {
+      return _networkFailure('Unable to reach the server: ${error.message}');
+    } catch (error) {
+      return _networkFailure('Request failed: $error');
+    }
+  }
+
+    Future<Response> patchData(String path, {Map<String, dynamic>? body}) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final token = preferences.getString('auth_token') ?? '';
+      final response = await _client
+          .patch(
             Uri.parse('$baseUrl$path'),
             headers: {
               'Content-Type': 'application/json',

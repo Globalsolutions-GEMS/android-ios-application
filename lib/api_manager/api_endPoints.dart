@@ -134,6 +134,16 @@ class ApiEndPoints {
       '/student-dashboard/other-fees?studentId=$studentId&courseId=$courseId';
   static String studentDashboardCertificates(int studentId, int courseId) =>
       '/student-dashboard/certificates?studentId=$studentId&courseId=$courseId';
+  static const String studentProjectConfiguration =
+      '/student-dashboard/project-configuration';
+  static String studentAdmissionData(int studentId, int courseId) =>
+      '/student-dashboard/admission-data?studentId=$studentId&courseId=$courseId';
+  static String payOutstandingOnline(int studentId, int courseId) =>
+      '/pay-outstanding-online?studentId=$studentId&courseId=$courseId';
+  static String payInstallmentOnline(int studentId, int courseId) =>
+      '/pay-installment-online?studentId=$studentId&courseId=$courseId';
+  static const String collectOtherFeesOnline = '/collect-other-fees-online';
+  static const String certificateFeesPayOnline = '/certificate-fees-pay-online';
 
   // Discussion forum
   static const String discussionTopics = '/discussion/topics';

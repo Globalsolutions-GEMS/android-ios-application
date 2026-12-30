@@ -11,7 +11,7 @@ import 'package:erp_app/api_manager/api_checker.dart';
 import 'package:erp_app/api_manager/api_client.dart';
 import 'package:erp_app/api_manager/api_endPoints.dart';
 
-// Builds the fee receipt PDF with the same logic as the web and opens it
+
 class ReceiptPdfService {
   ReceiptPdfService._();
 
@@ -27,7 +27,6 @@ class ReceiptPdfService {
     'Eighty', 'Ninety',
   ];
 
-  // Web numberToWords, ported as it is
   static String _lessThanThousand(int n) {
     if (n == 0) return '';
     if (n < 10) return _units[n];
@@ -69,14 +68,12 @@ class ReceiptPdfService {
     return '${result.isEmpty ? 'Zero' : result} Only';
   }
 
-  // Print values as they are, without currency or decimals (like web)
   static String _plain(dynamic v) {
     if (v == null) return '';
     if (v is num && v == v.truncate()) return v.truncate().toString();
     return v.toString();
   }
 
-  // Same as JS: empty value falls back
   static String _or(dynamic v, String fallback) {
     final s = v?.toString() ?? '';
     return s.isEmpty ? fallback : s;
@@ -94,7 +91,6 @@ class ReceiptPdfService {
         '$hour:${p(n.minute)}:${p(n.second)} $period';
   }
 
-  // Institute details come from the profile API, same as web
   static Future<Map<String, dynamic>> _institute(
     SharedPreferences prefs,
   ) async {
@@ -156,8 +152,6 @@ class ReceiptPdfService {
         ),
       );
 
-  /// Creates the receipt PDF and opens it.
-  /// Throws an Exception with a readable message on failure.
   static Future<void> generateAndOpen(FeeReceiptItem item) async {
     final prefs = await SharedPreferences.getInstance();
     final studentId = prefs.getInt('student_id')?.toString() ?? '';
@@ -301,7 +295,6 @@ class ReceiptPdfService {
             ),
           ),
           pw.SizedBox(height: 6),
-          // Two side by side tables, same as web
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.black, width: 0.75),
             columnWidths: const {
