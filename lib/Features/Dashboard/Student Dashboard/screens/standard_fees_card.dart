@@ -1,9 +1,14 @@
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/pay_fees_bloc.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/pay_fees_event.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/pay_fees_state.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_bloc.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_event.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/receipt_download_state.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/student_dashboard_bloc.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/student_dashboard_event.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/Bloc/student_dashboard_state.dart';
 import 'package:erp_app/Features/Dashboard/Student%20Dashboard/model/student_dashboard_model.dart';
+import 'package:erp_app/Core/widgets/app_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -34,15 +39,110 @@ class _StandardFeesCardState extends State<StandardFeesCard> {
   );
 
   bool _showHistory = false;
+  bool _loaderOpen = false;
   final ReceiptDownloadBloc _receiptBloc = ReceiptDownloadBloc();
+  final PayFeesBloc _payBloc = PayFeesBloc();
 
   @override
   void dispose() {
     _receiptBloc.close();
+    _payBloc.close();
     super.dispose();
   }
 
   String _rs(num v) => '₹ ${v.toInt()}';
+
+  void _startPay(StandardFees fees) {
+    if (fees.isInstallment) {
+      if (fees.dueInstallmentIds.isEmpty) return;
+      _payBloc.add(StartPay(PayRequest(
+        type: PayType.installment,
+        amount: fees.payNowAmount,
+        items: fees.dueInstallmentIds.map((id) => PayItem(id: id)).toList(),
+      )));
+      return;
+    }
+    _payBloc.add(StartPay(PayRequest(
+      type: PayType.outstanding,
+      amount: fees.payNowAmount,
+      items: const [],
+    )));
+  }
+
+  void _showLoader() {
+    if (_loaderOpen) return;
+    _loaderOpen = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+
+  void _hideLoader() {
+    if (!_loaderOpen) return;
+    _loaderOpen = false;
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+
+  Future<void> _info(String title, String message) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+
+  Future<void> _confirm(PayRequest request) async {
+    final isInstallment = request.type == PayType.installment;
+    final ids = request.items.map((e) => e.id).join(', ');
+    final ok = await AppConfirmDialog.show(
+      context,
+      icon: Icons.payments_rounded,
+      title: 'Confirm Payment',
+      subtitle: _rs(request.amount),
+      message: 'You are about to pay ${_rs(request.amount)} for '
+          '${isInstallment ? 'due installments' : 'outstanding fees'}.'
+          '${isInstallment ? '\nInstallment IDs: $ids' : ''}'
+          '\n\nDo you want to proceed?',
+      confirmText: 'Confirm & Pay',
+      compact: true,
+    );
+    if (ok) _payBloc.add(ConfirmPay(request));
+  }
+  Future<void> _success(num amount) async {
+    await _info(
+      'Payment Successful',
+      'Your payment of ${_rs(amount)} was successful.',
+    );
+    if (mounted) widget.bloc.add(const LoadStudentDashboard());
+  }
+
+  void _onPayState(PayFeesState state) {
+    if (state is PayFeesLoading) {
+      _showLoader();
+      return;
+    }
+    _hideLoader();
+    if (state is PayFeesRestricted) {
+      _info('Payment Restriction', state.message);
+    } else if (state is PayFeesReady) {
+      _confirm(state.request);
+    } else if (state is PayFeesLoaded) {
+      _success(state.amount);
+    } else if (state is PayFeesFailed) {
+      _info('Payment Failed', state.message);
+    }
+  }
 
   Widget _amountColumn(String label, String value, Color color) => Expanded(
         child: Column(
@@ -245,13 +345,8 @@ class _StandardFeesCardState extends State<StandardFeesCard> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: fees.payNowAmount > 0
-                  ? () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Online payment will be available soon'),
-                        ),
-                      )
-                  : null,
+              onPressed:
+                  fees.payNowAmount > 0 ? () => _startPay(fees) : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primary,
                 foregroundColor: Colors.white,
@@ -289,16 +384,23 @@ class _StandardFeesCardState extends State<StandardFeesCard> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocListener<ReceiptDownloadBloc, ReceiptDownloadState>(
-        bloc: _receiptBloc,
-        listener: (context, state) {
-          if (state is ReceiptDownloadFailed) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
-          }
-        },
+  Widget build(BuildContext context) => MultiBlocListener(
+        listeners: [
+          BlocListener<ReceiptDownloadBloc, ReceiptDownloadState>(
+            bloc: _receiptBloc,
+            listener: (context, state) {
+              if (state is ReceiptDownloadFailed) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(state.message)),
+                );
+              }
+            },
+          ),
+          BlocListener<PayFeesBloc, PayFeesState>(
+            bloc: _payBloc,
+            listener: (context, state) => _onPayState(state),
+          ),
+        ],
         child: BlocBuilder<StudentDashboardBloc, StudentDashboardState>(
           bloc: widget.bloc,
           builder: (context, state) {

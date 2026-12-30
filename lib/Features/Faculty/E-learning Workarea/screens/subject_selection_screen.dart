@@ -40,13 +40,23 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
   final TextEditingController _searchController = TextEditingController();
   final WorkAreaSubjectBloc _bloc = WorkAreaSubjectBloc();
   String _searchQuery = '';
+  String _selectedSubject = '';
+  String _selectedCourse = '';
 
   @override
   void initState() {
     super.initState();
     _bloc.add(const LoadWorkAreaSubjects());
+    _loadSelected();
   }
-
+  Future<void> _loadSelected() async {
+  final preferences = await SharedPreferences.getInstance();
+  if (!mounted) return;
+  setState(() {
+    _selectedSubject = preferences.getString('workarea_subject_name') ?? '';
+    _selectedCourse = preferences.getString('workarea_course_name') ?? '';
+  });
+}
   @override
   void dispose() {
     _searchController.dispose();
@@ -90,6 +100,10 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
       subject.sectionNames,
     );
     if (!mounted) return;
+    setState(() {
+      _selectedSubject = subject.subjectName;
+      _selectedCourse = subject.courseName;
+    });
     widget.onSubjectTap(subject);
   }
 
@@ -172,11 +186,12 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
                             const _NoActiveSessionView()
                           else ...[
                           if (activeSessionName != null) ...[
-                            _ActiveSessionChip(name: activeSessionName),
+                            _SessionSubjectCards(
+                              sessionName: activeSessionName,
+                              moduleName: widget.moduleName,
+                            ),
                             const SizedBox(height: 10),
                           ],
-                          _InstructionBanner(moduleName: widget.moduleName),
-                          const SizedBox(height: 14),
                           _SearchField(
                             controller: _searchController,
                             onChanged: (value) =>
@@ -188,18 +203,39 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
                               isSearching: _searchQuery.isNotEmpty,
                             )
                           else
-                            Wrap(
-                              spacing: cardSpacing,
-                              runSpacing: cardSpacing,
-                              children: filtered.map((subject) {
-                                return SizedBox(
-                                  width: cardWidth,
-                                  child: _SubjectCard(
-                                    subject: subject,
-                                    onTap: () => _onSubjectTap(subject),
+                                                       Column(
+                              children: [
+                                for (int i = 0; i < filtered.length; i += 2)
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: cardSpacing),
+                                    child: IntrinsicHeight(
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(
+                                            child: _SubjectCard(
+                                              subject: filtered[i],
+                                              onTap: () =>
+                                                  _onSubjectTap(filtered[i]),
+                                            ),
+                                          ),
+                                          const SizedBox(width: cardSpacing),
+                                          Expanded(
+                                            child: i + 1 < filtered.length
+                                                ? _SubjectCard(
+                                                    subject: filtered[i + 1],
+                                                    onTap: () => _onSubjectTap(
+                                                        filtered[i + 1]),
+                                                  )
+                                                : const SizedBox(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                );
-                              }).toList(),
+                              ],
                             ),
                           const SizedBox(height: 12),
                           if (filtered.isNotEmpty)
@@ -224,44 +260,124 @@ class _SubjectSelectionScreenState extends State<SubjectSelectionScreen> {
   }
 }
 
-class _ActiveSessionChip extends StatelessWidget {
-  final String name;
-  const _ActiveSessionChip({required this.name});
+class _SessionSubjectCards extends StatelessWidget {
+  final String sessionName;
+  final String moduleName;
+
+  const _SessionSubjectCards({
+    required this.sessionName,
+    required this.moduleName,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE7F1FF),
-        border: Border.all(color: const Color(0xFFB6D4FE)),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.event_available_rounded,
-              size: 16, color: Color(0xFF084298)),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text.rich(
-              TextSpan(
-                style: const TextStyle(color: Color(0xFF084298), fontSize: 13),
-                children: [
-                  const TextSpan(text: 'Active Attendance Session: '),
-                  TextSpan(
-                    text: name,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ],
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _InfoCard(
+                icon: Icons.event_available_rounded,
+                color: const Color(0xFF3975C6),
+                label: 'Active Session',
+                title: sessionName,
+                subtitle: 'Attendance Session',
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+            const SizedBox(width: 12),
+            Expanded(
+              child: _InfoCard(
+                icon: Icons.touch_app_rounded,
+                color: AppTheme.primaryViolet,
+                label: 'Select Subject',
+                title: 'Proceed to $moduleName',
+                subtitle: 'Choose one from below',
+              ),
+            ),
+          ],
+        ),
+      );
 }
+
+class _InfoCard extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String title;
+  final String subtitle;
+
+  const _InfoCard({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withOpacity(0.35)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 16),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                height: 1.25,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF475569),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
 
 class _NoActiveSessionView extends StatelessWidget {
   const _NoActiveSessionView();
@@ -400,7 +516,7 @@ class _SubjectCard extends StatelessWidget {
             ],
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -427,14 +543,18 @@ class _SubjectCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 9),
-              Text(
-                subject.subjectName,
-                softWrap: true,
-                style: const TextStyle(
-                  color: Color(0xFF263247),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  height: 1.25,
+                            SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(13) * 1.25 * 3 + 2,
+                child: Text(
+                  subject.subjectName,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF263247),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                  ),
                 ),
               ),
               const SizedBox(height: 7),
@@ -453,7 +573,8 @@ class _SubjectCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       subject.courseName,
-                      softWrap: true,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Color(0xFF64748B),
                         fontSize: 11,
@@ -481,7 +602,8 @@ class _SubjectCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Sections: ${subject.sectionNames.join(', ')}',
-                        softWrap: true,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Color(0xFF64748B),
                           fontSize: 11,
@@ -493,7 +615,7 @@ class _SubjectCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: 9),
+              const Spacer(),
               Row(
                 children: [
                   const Expanded(

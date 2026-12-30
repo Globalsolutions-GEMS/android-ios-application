@@ -152,6 +152,8 @@ class StandardFees {
     required this.dues,
     required this.payNowAmount,
     required this.receipts,
+    this.isInstallment = false,
+    this.dueInstallmentIds = const [],
   });
 
   final num totalFee;
@@ -161,6 +163,8 @@ class StandardFees {
   final List<DueItem> dues;
   final num payNowAmount;
   final List<FeeReceiptItem> receipts;
+  final bool isInstallment;
+  final List<int> dueInstallmentIds;
 
   factory StandardFees.fromJson(
     Map<String, dynamic> json,
@@ -174,11 +178,11 @@ class StandardFees {
         : <Map>[];
 
     final dues = <DueItem>[];
+    final dueIds = <int>[];
     num pending = _num(fees['pendingAmount']);
     num payNow = pending;
 
     if (installments.isNotEmpty) {
-      // Installment mode (same as web)
       installments.sort((a, b) =>
           _num(a['installmentNo']).compareTo(_num(b['installmentNo'])));
       final now = DateTime.now();
@@ -191,7 +195,10 @@ class StandardFees {
         final date = DateTime.tryParse(i['effectiveDate']?.toString() ?? '');
         final overdue = date != null && !date.isAfter(today);
         pending += amount;
-        if (overdue) payNow += amount;
+        if (overdue) {
+          payNow += amount;
+          if (i['id'] is num) dueIds.add((i['id'] as num).toInt());
+        }
         dues.add(DueItem(
           title: 'Installment ${i['installmentNo'] ?? ''}'.trim(),
           amount: amount,
@@ -201,7 +208,6 @@ class StandardFees {
         ));
       }
     } else {
-      // Fee head mode
       final list =
           fees['duePayments'] is List ? fees['duePayments'] as List : const [];
       for (final d in list.whereType<Map>()) {
@@ -221,11 +227,15 @@ class StandardFees {
       dues: dues,
       payNowAmount: payNow,
       receipts: receipts,
+      isInstallment: installments.isNotEmpty,
+      dueInstallmentIds: dueIds,
     );
   }
 }
 
 // ---------- Other fees and certificates ----------
+int _int(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+
 class OtherDueItem {
   const OtherDueItem({
     required this.title,
@@ -235,7 +245,57 @@ class OtherDueItem {
 
   final String title;
   final String subtitle;
-  final num amount; // outstanding
+  final num amount;
+}
+
+class OtherDemand {
+  const OtherDemand({
+    required this.demandId,
+    required this.courseId,
+    required this.isCertificate,
+    required this.totalAmount,
+    required this.totalOutstanding,
+    required this.items,
+  });
+
+  final int demandId;
+  final int courseId;
+  final bool isCertificate;
+  final num totalAmount;
+  final num totalOutstanding;
+  final List<OtherDueItem> items;
+}
+
+class OtherCourse {
+  const OtherCourse({
+    required this.courseId,
+    required this.courseName,
+    required this.demands,
+  });
+
+  final int courseId;
+  final String courseName;
+  final List<OtherDemand> demands;
+
+  bool get hasOutstanding => demands.any((d) => d.totalOutstanding > 0);
+}
+
+class _DemandAcc {
+  _DemandAcc(this.demandId, this.isCertificate);
+
+  final int demandId;
+  final bool isCertificate;
+  num totalAmount = 0;
+  num totalOutstanding = 0;
+  final List<OtherDueItem> items = [];
+}
+
+class _CourseAcc {
+  _CourseAcc(this.courseId, this.courseName);
+
+  final int courseId;
+  String courseName;
+  final Map<int, _DemandAcc> demands = {};
 }
 
 class OtherFees {
@@ -246,6 +306,8 @@ class OtherFees {
     required this.fees,
     required this.certificates,
     required this.receipts,
+    this.feeCourses = const [],
+    this.certificateCourses = const [],
   });
 
   final num total;
@@ -254,6 +316,40 @@ class OtherFees {
   final List<OtherDueItem> fees;
   final List<OtherDueItem> certificates;
   final List<FeeReceiptItem> receipts;
+  final List<OtherCourse> feeCourses;
+  final List<OtherCourse> certificateCourses;
+
+  static _DemandAcc _demandOf(
+    Map<int, _CourseAcc> courses,
+    int courseId,
+    String courseName,
+    int demandId,
+    bool isCertificate,
+  ) {
+    final course =
+        courses.putIfAbsent(courseId, () => _CourseAcc(courseId, courseName));
+    if (course.courseName.isEmpty) course.courseName = courseName;
+    return course.demands
+        .putIfAbsent(demandId, () => _DemandAcc(demandId, isCertificate));
+  }
+
+  static List<OtherCourse> _freeze(Map<int, _CourseAcc> courses) =>
+      courses.values
+          .map((c) => OtherCourse(
+                courseId: c.courseId,
+                courseName: c.courseName,
+                demands: c.demands.values
+                    .map((d) => OtherDemand(
+                          demandId: d.demandId,
+                          courseId: c.courseId,
+                          isCertificate: d.isCertificate,
+                          totalAmount: d.totalAmount,
+                          totalOutstanding: d.totalOutstanding,
+                          items: d.items,
+                        ))
+                    .toList(),
+              ))
+          .toList();
 
   factory OtherFees.build({
     required List feeRows,
@@ -264,17 +360,42 @@ class OtherFees {
     num pending = 0;
     final fees = <OtherDueItem>[];
     final certificates = <OtherDueItem>[];
+    final feeCourseMap = <int, _CourseAcc>{};
+    final certCourseMap = <int, _CourseAcc>{};
 
     for (final f in feeRows.whereType<Map>()) {
       final amount = _num(f['amount']);
       final outstanding = _num(f['outstandingAmount']);
+      final title =
+          (f['feeHead']?['headDescription'] ?? f['feeHeadName'] ?? 'Other Fee')
+              .toString();
+      final courseName = (f['course']?['courseName'] ??
+              f['course']?['shortName'] ??
+              '')
+          .toString();
       total += amount;
       pending += outstanding;
+
+      final demand = _demandOf(
+        feeCourseMap,
+        _int(f['course']?['id']),
+        courseName,
+        _int(f['demandId']),
+        false,
+      );
+      demand.totalAmount += amount;
+      demand.totalOutstanding += outstanding;
+
       if (outstanding > 0) {
-        fees.add(OtherDueItem(
-          title: (f['feeHeadName'] ?? f['feeHead']?['headDescription'] ?? 'Fee')
-              .toString(),
-          subtitle: f['course']?['courseName']?.toString() ?? '',
+        final item = OtherDueItem(
+          title: title,
+          subtitle: courseName,
+          amount: outstanding,
+        );
+        fees.add(item);
+        demand.items.add(OtherDueItem(
+          title: title,
+          subtitle: '',
           amount: outstanding,
         ));
       }
@@ -283,16 +404,38 @@ class OtherFees {
     for (final c in certificateRows.whereType<Map>()) {
       final amount = _num(c['totalAmount']);
       final outstanding = _num(c['outstandingAmount']);
+      final name = c['certificateName']?.toString() ?? 'Certificate';
+      final courseName = c['courseName']?.toString() ?? '';
+      final copies = c['noOfCopies'];
+      final reason = c['reason']?.toString() ?? '';
       total += amount;
       pending += outstanding;
+
+      final demand = _demandOf(
+        certCourseMap,
+        _int(c['courseId']),
+        courseName,
+        _int(c['studentDemandId'] ?? c['id']),
+        true,
+      );
+      demand.totalAmount += amount;
+      demand.totalOutstanding += outstanding;
+
       if (outstanding > 0) {
-        final copies = c['noOfCopies'];
         certificates.add(OtherDueItem(
-          title: c['certificateName']?.toString() ?? 'Certificate',
+          title: name,
           subtitle: [
-            c['courseName']?.toString() ?? '',
+            courseName,
             if (copies != null) '$copies copies',
           ].where((s) => s.isNotEmpty).join(' • '),
+          amount: outstanding,
+        ));
+        demand.items.add(OtherDueItem(
+          title: 'Certificate - $name',
+          subtitle: [
+            if (reason.isNotEmpty) 'Reason: $reason',
+            if (copies != null) 'Copies: $copies',
+          ].join(' • '),
           amount: outstanding,
         ));
       }
@@ -305,6 +448,8 @@ class OtherFees {
       fees: fees,
       certificates: certificates,
       receipts: receipts,
+      feeCourses: _freeze(feeCourseMap),
+      certificateCourses: _freeze(certCourseMap),
     );
   }
 }

@@ -9,9 +9,9 @@ import 'package:erp_app/Features/Profile/Bloc/profile_bloc.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_event.dart';
 import 'package:erp_app/Features/Profile/Bloc/profile_state.dart';
 import 'package:erp_app/Features/Student/Attendance/screens/attendance_overview_screen.dart';
+import 'package:erp_app/Core/widgets/institute_logo.dart';
 
 import 'qr_scan_screen.dart';
-import 'student_dashboard_screen.dart';
 
 const Color _grey = Color(0xFF64748B);
 const Color _dark = Color(0xFF0F172A);
@@ -22,7 +22,6 @@ const List<String> _months = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-/// Student home/menu screen (static menu, same look as faculty home).
 class StudentHomeMenuScreen extends StatelessWidget {
   const StudentHomeMenuScreen({super.key});
 
@@ -64,8 +63,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     });
   }
 
-  // ---------- helpers ----------
-
   String _formatLastLogin(String value) {
     final t = DateTime.tryParse(value)?.toLocal();
     if (t == null) return 'First Login';
@@ -75,7 +72,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     return '${t.day} ${_months[t.month - 1]} ${t.year} at $hour:$minute $period';
   }
 
-  // Student object from the get-profile response
   Map<String, dynamic> _student(ProfileState state) {
     if (state is ProfileDataState) {
       final s = state.profile.raw['student'];
@@ -93,7 +89,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
         .join(' ');
   }
 
-  // Example: SYBA  •  Section B  •  2024-2025
   String _courseInfo(Map<String, dynamic> s) {
     final course = s['course'] is Map ? s['course'] as Map : const {};
     final section = s['section'] is Map ? (s['section'] as Map)['sectionName'] : null;
@@ -111,10 +106,8 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
-   // Open screen by menu key (see student_menu_config.dart)
   void _openMenu(String key) {
     switch (key) {
-      // E-learning: subject selection first, then the activity screen
       case 'assignments':
         _open(const StudentWorkspaceScreen(
           activity: StudentActivity.assignments,
@@ -139,7 +132,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     }
   }
 
-  // Module header icon and color
   ({IconData icon, Color color}) _moduleInfo(String module) {
     switch (module) {
       case 'E-learning':
@@ -151,10 +143,9 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     }
   }
 
-  // Item card color, tint and subtitle
   _MenuItem _toCard(StudentMenuItem item) {
     switch (item.module) {
-           case 'E-learning':
+      case 'E-learning':
         return _MenuItem(
           title: item.title,
           subtitle: switch (item.key) {
@@ -191,11 +182,8 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     }
   }
 
-  // ---------- UI ----------
-
   @override
   Widget build(BuildContext context) {
-    // Group static items by module
     final itemsByModule = <String, List<StudentMenuItem>>{};
     for (final item in studentMenuItems) {
       itemsByModule.putIfAbsent(item.module, () => []).add(item);
@@ -203,27 +191,38 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
 
     return Scaffold(
       backgroundColor: _background,
-      appBar: AppBar(
+        appBar: AppBar(
         toolbarHeight: 76,
         titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+        title: Row(
           children: [
-            Text(
-              _instituteName.isNotEmpty ? _instituteName : 'Institute',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            if (_instituteAddress.trim().isNotEmpty)
-              Text(
-                _instituteAddress,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: _grey),
+            const InstituteLogo(size: 48),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _instituteName.isNotEmpty ? _instituteName : 'Institute',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (_instituteAddress.trim().isNotEmpty)
+                    Text(
+                      _instituteAddress,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 10, color: _grey),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
         actions: [
@@ -287,93 +286,6 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     );
   }
 
-  // Full-width row card (Dashboard / module header)
-  Widget _rowCard({
-    required Color color,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required IconData trailing,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A0F172A),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Color(0xFF1E293B),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(color: _grey, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(trailing, color: _grey, size: 20),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _dashboardCard() {
-    return _rowCard(
-      color: const Color(0xFF7656E8),
-      icon: Icons.space_dashboard_rounded,
-      title: 'Dashboard',
-      subtitle: 'Attendance and assignments',
-      trailing: Icons.arrow_forward_rounded,
-      onTap: () => _open(const StudentDashboardScreen()),
-    );
-  }
-
   Widget _moduleSection(
     String module,
     List<StudentMenuItem> items,
@@ -386,21 +298,101 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _rowCard(
-          color: info.color,
-          icon: info.icon,
-          title: module,
-          subtitle: '${items.length} options',
-          trailing: isExpanded
-              ? Icons.keyboard_arrow_up
-              : Icons.keyboard_arrow_down,
+        GestureDetector(
           onTap: () => setState(() {
-            isExpanded
-                ? _expandedModules.remove(module)
-                : _expandedModules.add(module);
+            if (isExpanded) {
+              _expandedModules.remove(module);
+            } else {
+              _expandedModules
+                ..clear()
+                ..add(module);
+            }
           }),
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isExpanded
+                    ? info.color.withValues(alpha: 0.5)
+                    : const Color(0xFFE2E8F0),
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0A0F172A),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(width: 4, color: info.color),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: info.color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Icon(info.icon, color: info.color, size: 18),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  module,
+                                  style: const TextStyle(
+                                    color: Color(0xFF1E293B),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  '${items.length} options',
+                                  style: const TextStyle(
+                                    color: _grey,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: info.color.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              isExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: info.color,
+                              size: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         if (isExpanded)
           Wrap(
             spacing: 11,
@@ -410,7 +402,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
                 SizedBox(width: cardWidth, child: _MenuCard(item: c)),
             ],
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -419,41 +411,45 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
     final student = _student(state);
     final name = _studentName(student);
     final info = _courseInfo(student);
-    final now = DateTime.now();
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: AppTheme.primaryViolet.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Welcome back,',
-            style: TextStyle(fontSize: 16, color: _dark),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            name.isNotEmpty ? '$name!' : 'Student!',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: _dark,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              const Text(
+                'Welcome back,',
+                style: TextStyle(fontSize: 11, color: _dark),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  name.isNotEmpty ? '$name!' : 'Student!',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _dark,
+                  ),
+                ),
+              ),
+            ],
           ),
           if (info.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             _infoRow(Icons.school_outlined, info),
           ],
-          const SizedBox(height: 4),
-          _infoRow(
-            Icons.calendar_today_outlined,
-            '${now.day} ${_months[now.month - 1]} ${now.year}',
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           _infoRow(
             Icons.access_time,
             'Last login: ${_formatLastLogin(_lastLoginTime)}',
@@ -466,14 +462,14 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
   Widget _infoRow(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: _grey),
-        const SizedBox(width: 6),
+        Icon(icon, size: 13, color: _grey),
+        const SizedBox(width: 5),
         Flexible(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: _grey),
+            style: const TextStyle(fontSize: 11, color: _grey),
           ),
         ),
       ],
@@ -508,20 +504,20 @@ class _MenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: item.onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: const Color(0xFFF0F1F5)),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x080F172A),
-                blurRadius: 10,
-                offset: Offset(0, 3),
+                blurRadius: 8,
+                offset: Offset(0, 2),
               ),
             ],
           ),
@@ -533,32 +529,34 @@ class _MenuCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: 39,
-                    height: 39,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: item.tint,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(item.icon, color: item.color, size: 22),
+                    child: Icon(item.icon, color: item.color, size: 18),
                   ),
-                  Icon(Icons.arrow_forward_rounded, color: item.color, size: 18),
+                  Icon(Icons.arrow_forward_rounded, color: item.color, size: 16),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 item.title,
                 maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: _dark,
-                  fontSize: 13.5,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 item.subtitle,
-                maxLines: 2,
-                style: const TextStyle(color: _grey, fontSize: 10.5, height: 1.25),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _grey, fontSize: 10, height: 1.25),
               ),
             ],
           ),

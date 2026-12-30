@@ -135,7 +135,7 @@ class StudentSummaryCards extends StatelessWidget {
         child: ElevatedButton(
           onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Online payment will be available soon'),
+              content: Text('Online payment'),
             ),
           ),
           style: ElevatedButton.styleFrom(

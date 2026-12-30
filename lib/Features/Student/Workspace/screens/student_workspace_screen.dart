@@ -184,7 +184,6 @@ class _WorkspaceView extends StatelessWidget {
             onRefresh: () async => _reload(context),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final cardWidth = (constraints.maxWidth - 32 - 12) / 2;
                 return SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
@@ -196,20 +195,38 @@ class _WorkspaceView extends StatelessWidget {
                         style: const TextStyle(color: _muted, fontSize: 13),
                       ),
                       const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          for (final s in state.subjects)
-                            SizedBox(
-                              width: cardWidth,
-                              child: _SubjectCard(
-                                subject: s,
-                                onTap: () => _openActivity(context, s),
-                              ),
+                                         for (int i = 0; i < state.subjects.length; i += 2)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _SubjectCard(
+                                    subject: state.subjects[i],
+                                    onTap: () => _openActivity(
+                                      context,
+                                      state.subjects[i],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: i + 1 < state.subjects.length
+                                      ? _SubjectCard(
+                                          subject: state.subjects[i + 1],
+                                          onTap: () => _openActivity(
+                                            context,
+                                            state.subjects[i + 1],
+                                          ),
+                                        )
+                                      : const SizedBox(),
+                                ),
+                              ],
                             ),
-                        ],
-                      ),
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -237,7 +254,6 @@ class _SubjectCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 112),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
@@ -267,15 +283,18 @@ class _SubjectCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
-                subject.name,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
+              SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(13) * 1.25 * 3 + 2,
+                child: Text(
+                  subject.name,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
