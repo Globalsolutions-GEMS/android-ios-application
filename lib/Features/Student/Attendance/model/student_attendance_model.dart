@@ -126,22 +126,19 @@ class SubjectAttendance {
             )
             .toList();
 
-    // Reuse the table logic so counts always match the list
-    final data = StudentAttendanceData.fromJson(
-      records,
-      from: DateTime(2000),
-      to: DateTime(2100),
-      projectSessionId: projectSessionId,
-      studentSessionId: studentSessionId,
-      courseId: courseId,
-    );
-    final statuses = data.rows.expand((row) => row.slots.values);
+var present = 0;
+var total = 0;
+for (final r in records) {
+  total += (r['totalLecture'] as num?)?.toInt() ?? 1;
+  present += (r['presentCount'] as num?)?.toInt() ??
+      (r['attendanceStatus']?['points'] == 1 ? 1 : 0);
+}
 
-    return SubjectAttendance(
-      subject: subject,
-      records: records,
-      present: statuses.where((s) => s == 'P').length,
-      absent: statuses.where((s) => s == 'A').length,
-    );
+return SubjectAttendance(
+  subject: subject,
+  records: records,
+  present: present,
+  absent: total - present,
+);
   }
 }

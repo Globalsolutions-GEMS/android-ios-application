@@ -9,6 +9,7 @@ class MobileMenuItem {
     required this.module,
     required this.routeName,
     this.icon,
+    this.alwaysAvailable = false,
   });
 
   final int menuUniqueId;
@@ -16,12 +17,15 @@ class MobileMenuItem {
   final String module;
   final String routeName;
   final IconData? icon;
+
+  /// true = role/module menu check skip, hamesha dikhta hai (web menu ID nahi chahiye).
+  final bool alwaysAvailable;
 }
 
 /// Implemented menu items. Add a new item here when a new screen is built.
 const List<MobileMenuItem> mobileMenuItems = [
   MobileMenuItem(
-    menuUniqueId: 76571467,
+    menuUniqueId: 47070316,
     title: 'Workarea',
     module: 'E-learning',
     routeName: '/elearning-workarea',
@@ -30,7 +34,7 @@ const List<MobileMenuItem> mobileMenuItems = [
 
   // Attendance Module
   MobileMenuItem(
-    menuUniqueId: 40963446,
+    menuUniqueId: 44209147,
     title: 'Mark Attendance',
     module: 'Attendance',
     routeName: '/mark-attendance',
@@ -39,7 +43,7 @@ const List<MobileMenuItem> mobileMenuItems = [
 
   // Academic Module
   MobileMenuItem(
-    menuUniqueId: 75844591,
+    menuUniqueId: 66187385,
     title: 'Create Syllabus',
     module: 'Academic',
     routeName: '/create-syllabus',
