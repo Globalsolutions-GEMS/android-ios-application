@@ -133,16 +133,19 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
       }
       final hasValidModuleData = enabledModules.isNotEmpty;
 
-    final filteredItems = mobileMenuItems.where((item) {
-      final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
-      final isModuleEnabled =
-          hasValidModuleData ? enabledModules.contains(item.module) : true;
-      return isRoleAllowed && isModuleEnabled;
-    }).toList();
-    await preferences.setStringList(
-      'cached_menu_ids',
-      filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
-    );
+      final filteredItems =
+          mobileMenuItems.where((item) {
+            final isRoleAllowed = allowedMenuIds.contains(item.menuUniqueId);
+            final isModuleEnabled =
+                hasValidModuleData
+                    ? enabledModules.contains(item.module)
+                    : true;
+            return isRoleAllowed && isModuleEnabled;
+          }).toList();
+      await preferences.setStringList(
+        'cached_menu_ids',
+        filteredItems.map((a) => a.menuUniqueId.toString()).toList(),
+      );
 
       setState(() {
         _dynamicMenuItems = filteredItems;
@@ -219,7 +222,7 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: FacultyHomeMenuScreen.background,
-          appBar: AppBar(
+      appBar: AppBar(
         toolbarHeight: 76,
         titleSpacing: 16,
         title: Row(
@@ -279,8 +282,6 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
     );
   }
 
- 
-
   Widget _buildWelcomeCard() {
     return Container(
       width: double.infinity,
@@ -298,7 +299,10 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
             children: [
               const Text(
                 'Welcome back,',
-                style: TextStyle(fontSize: 11, color: FacultyHomeMenuScreen.dark),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: FacultyHomeMenuScreen.dark,
+                ),
               ),
               const SizedBox(width: 5),
               Expanded(
@@ -318,8 +322,11 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.access_time,
-                  size: 13, color: FacultyHomeMenuScreen.grey),
+              const Icon(
+                Icons.access_time,
+                size: 13,
+                color: FacultyHomeMenuScreen.grey,
+              ),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -386,10 +393,12 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
         // Account for outer padding (16px each side) and inner padding (4px each side)
-        final availableWidth = screenWidth - 40; // 16 outer + 8 inner + 16 outer
-        final cardWidth = (availableWidth - 11) / 2; // Subtract spacing, divide by 2
-             
-    // Group items by module
+        final availableWidth =
+            screenWidth - 40; // 16 outer + 8 inner + 16 outer
+        final cardWidth =
+            (availableWidth - 11) / 2; // Subtract spacing, divide by 2
+
+        // Group items by module
         final itemsByModule = <String, List<MobileMenuItem>>{};
         for (final item in _dynamicMenuItems) {
           itemsByModule.putIfAbsent(item.module, () => []).add(item);
@@ -470,9 +479,10 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isExpanded
-                    ? moduleColor.withValues(alpha: 0.5)
-                    : const Color(0xFFE2E8F0),
+                color:
+                    isExpanded
+                        ? moduleColor.withValues(alpha: 0.5)
+                        : const Color(0xFFE2E8F0),
                 width: 1,
               ),
               boxShadow: const [
@@ -761,14 +771,23 @@ class _FacultyHomeMenuScreenState extends State<FacultyHomeMenuScreen> {
         );
         break;
       case '/elearning-assignment':
-  _openWorkAreaSubjects(moduleName: 'Assignments', page: 'assignment');
-  break;
-case '/elearning-teaching-plan':
-  _openWorkAreaSubjects(moduleName: 'Teaching Plan', page: 'teachingplan');
-  break;
-case '/elearning-announcement':
-  _openWorkAreaSubjects(moduleName: 'Announcements', page: 'annoucement');
-  break;
+        _openWorkAreaSubjects(moduleName: 'Assignments', page: 'assignment');
+        break;
+      case '/elearning-teaching-plan':
+        _openWorkAreaSubjects(
+          moduleName: 'Teaching Plan',
+          page: 'teachingplan',
+        );
+        break;
+      case '/elearning-announcement':
+        _openWorkAreaSubjects(moduleName: 'Announcements', page: 'annoucement');
+        break;
+      case '/elearning-discussion-forum':
+        _openWorkAreaSubjects(
+          moduleName: 'Discussion Forum',
+          page: 'discussion',
+        );
+        break;
       default:
         // For other routes, pass to callback
         widget.onMenuTap?.call(FacultyMenuItem.dashboard);
@@ -809,6 +828,15 @@ case '/elearning-announcement':
                     context,
                     MaterialPageRoute(
                       builder: (_) => AnnouncementListScreen(subject: subject),
+                    ),
+                  );
+                  return;
+                }
+                if (page == 'discussion') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DiscussionTopicScreen(subject: subject),
                     ),
                   );
                   return;
@@ -879,11 +907,7 @@ class _MenuCard extends StatelessWidget {
                     ),
                     child: Icon(icon, color: color, size: 18),
                   ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: color,
-                    size: 16,
-                  ),
+                  Icon(Icons.arrow_forward_rounded, color: color, size: 16),
                 ],
               ),
               const SizedBox(height: 6),

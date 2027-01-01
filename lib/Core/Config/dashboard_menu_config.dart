@@ -24,27 +24,34 @@ class MobileMenuItem {
 
 /// Implemented menu items. Add a new item here when a new screen is built.
 const List<MobileMenuItem> mobileMenuItems = [
- MobileMenuItem(
-  menuUniqueId:47070316,
-  title: 'Assignments',
-  module: 'E-learning',
-  routeName: '/elearning-assignment',
-  icon: Icons.assignment_outlined,
-),
-MobileMenuItem(
-  menuUniqueId:47070316,
-  title: 'Teaching Plan',
-  module: 'E-learning',
-  routeName: '/elearning-teaching-plan',
-  icon: Icons.menu_book_outlined,
-),
-MobileMenuItem(
-  menuUniqueId: 47070316,
-  title: 'Announcements',
-  module: 'E-learning',
-  routeName: '/elearning-announcement',
-  icon: Icons.campaign_outlined,
-),
+  MobileMenuItem(
+    menuUniqueId: 47070316,
+    title: 'Assignments',
+    module: 'E-learning',
+    routeName: '/elearning-assignment',
+    icon: Icons.assignment_outlined,
+  ),
+  MobileMenuItem(
+    menuUniqueId: 47070316,
+    title: 'Teaching Plan',
+    module: 'E-learning',
+    routeName: '/elearning-teaching-plan',
+    icon: Icons.menu_book_outlined,
+  ),
+  MobileMenuItem(
+    menuUniqueId: 47070316,
+    title: 'Announcements',
+    module: 'E-learning',
+    routeName: '/elearning-announcement',
+    icon: Icons.campaign_outlined,
+  ),
+  MobileMenuItem(
+    menuUniqueId: 47070316,
+    title: 'Discussion Forum',
+    module: 'E-learning',
+    routeName: '/elearning-discussion-forum',
+    icon: Icons.forum_outlined,
+  ),
 
   // Attendance Module
   MobileMenuItem(
