@@ -5,7 +5,6 @@ import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Bloc/faculty_dashbo
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Bloc/faculty_dashboard_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:erp_app/Core/widgets/app_bottom_nav.dart';
 import 'package:erp_app/Core/widgets/app_confirm_dialog.dart';
 import 'package:erp_app/Core/widgets/profile_menu_button.dart';
 import 'package:erp_app/Features/Dashboard/Faculty Dashboard/Config/quick_link_menu.dart';
@@ -161,39 +160,50 @@ class _FacultyDashboardScreenState extends State<FacultyDashboardScreen> {
     VoidCallback? onTap,
   }) {
     final tile = Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: 6),
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 12, color: _grey),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: _grey),
                 ),
               ),
               if (onTap != null)
-                Icon(Icons.touch_app, size: 14, color: color.withValues(alpha: 0.5)),
+                Icon(
+                  Icons.touch_app,
+                  size: 12,
+                  color: color.withValues(alpha: 0.5),
+                ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 20,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
               color: _dark,
             ),
           ),
           if (sub != null)
-            Text(sub, style: const TextStyle(fontSize: 11, color: _grey)),
+            Text(
+              sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, color: _grey),
+            ),
         ],
       ),
     );
@@ -2156,10 +2166,7 @@ class _FacultyDashboardScreenState extends State<FacultyDashboardScreen> {
     appBar: AppBar(
       toolbarHeight: 76,
       titleSpacing: 16,
-      leading: IconButton(
-        onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.arrow_back_rounded),
-      ),
+     automaticallyImplyLeading: false,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -2210,11 +2217,6 @@ class _FacultyDashboardScreenState extends State<FacultyDashboardScreen> {
           _defaulterList(),
         ],
       ),
-    ),
-    bottomNavigationBar: AppBottomNav(
-      role: NavRole.faculty,
-      selectedIndex: _selectedIndex,
-      onSelected: (i) => setState(() => _selectedIndex = i),
     ),
   );
 }

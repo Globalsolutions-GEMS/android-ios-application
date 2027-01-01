@@ -130,10 +130,20 @@ class ApiEndPoints {
       '/student/dashboard/outstanding?studentId=$studentId&courseId=${courseId ?? ''}';
   static String studentDashboardFeeReceipts(int studentId, int courseId) =>
       '/student/dashboard/fee-receipts?studentId=$studentId&courseId=$courseId';
-static String studentDashboardOtherFees(int studentId, int courseId) =>
+  static String studentDashboardOtherFees(int studentId, int courseId) =>
       '/student-dashboard/other-fees?studentId=$studentId&courseId=$courseId';
   static String studentDashboardCertificates(int studentId, int courseId) =>
       '/student-dashboard/certificates?studentId=$studentId&courseId=$courseId';
+  static const String studentProjectConfiguration =
+      '/student-dashboard/project-configuration';
+  static String studentAdmissionData(int studentId, int courseId) =>
+      '/student-dashboard/admission-data?studentId=$studentId&courseId=$courseId';
+  static String payOutstandingOnline(int studentId, int courseId) =>
+      '/pay-outstanding-online?studentId=$studentId&courseId=$courseId';
+  static String payInstallmentOnline(int studentId, int courseId) =>
+      '/pay-installment-online?studentId=$studentId&courseId=$courseId';
+  static const String collectOtherFeesOnline = '/collect-other-fees-online';
+  static const String certificateFeesPayOnline = '/certificate-fees-pay-online';
 
   // Discussion forum
   static const String discussionTopics = '/discussion/topics';
@@ -145,4 +155,13 @@ static String studentDashboardOtherFees(int studentId, int courseId) =>
   static const String discussionDownload = '/discussion/download';
 
   static const String projectConfiguration = '/project-configuration';
+
+  // Broadcast
+  static const String broadcasts = '/api/broadcasts';
+  static const String facultyBroadcastCourses =
+      '/api/broadcasts/faculty/courses';
+  static const String facultyBroadcasts = '/api/broadcasts/faculty';
+  static const String studentBroadcasts = '/api/broadcasts/student';
+  static String broadcastById(int id) => '/api/broadcasts/$id';
+  static String broadcastAttachment(int id) => '/api/broadcasts/$id/attachment';
 }

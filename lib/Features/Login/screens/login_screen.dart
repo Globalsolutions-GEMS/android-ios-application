@@ -10,9 +10,9 @@ import 'package:erp_app/Core/theme/app_theme.dart';
 import 'package:erp_app/Core/theme/system_theme_wrapper.dart';
 import 'package:lottie/lottie.dart';
 import 'package:erp_app/Features/Dashboard/Admin%20Dashboard/screens/admin_dashboard_screen.dart';
-import 'package:erp_app/Features/Dashboard/Faculty%20Dashboard/screens/faculty_home_menu_screen.dart';
+import 'package:erp_app/Features/Dashboard/Faculty%20Dashboard/screens/faculty_main_screen.dart';
 import 'package:erp_app/Core/widgets/app_exit_scope.dart';
-import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/student_home_menu_screen.dart';
+import 'package:erp_app/Features/Dashboard/Student%20Dashboard/screens/student_main_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -76,9 +76,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (adminRoles.contains(state.roleName)) {
                     screen = const AdminDashboardScreen();
                   } else if (state.roleName == 'STUDENT') {
-                    screen = const StudentHomeMenuScreen();
+                    screen = const StudentMainScreen();
                   } else if (state.roleName == 'FACULTY') {
-                    screen = const FacultyHomeMenuScreen();
+                    screen = const FacultyMainScreen();
                   } else {
                     screen =
                         const DashboardScreen(); // fallback for unknown role
@@ -250,41 +250,53 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                Row(
+                                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: Checkbox(
-                            value: _rememberMe,
-                            activeColor: theme.primaryColor,
-                            checkColor: colorScheme.onPrimary,
-                            side: BorderSide(
-                              color: colorScheme.onSurface.withOpacity(0.5),
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: Checkbox(
+                              value: _rememberMe,
+                              activeColor: theme.primaryColor,
+                              checkColor: colorScheme.onPrimary,
+                              side: BorderSide(
+                                color: colorScheme.onSurface.withOpacity(0.5),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              onChanged: (val) {
+                                setState(() {
+                                  _rememberMe = val ?? false;
+                                });
+                              },
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              "Remember me",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colorScheme.onSurface.withOpacity(0.7),
+                              ),
                             ),
-                            onChanged: (val) {
-                              setState(() {
-                                _rememberMe = val ?? false;
-                              });
-                            },
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Remember me",
-                          style: TextStyle(
-                            color: colorScheme.onSurface.withOpacity(0.7),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 40),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () {
                         Navigator.pushReplacement(
                           context,
