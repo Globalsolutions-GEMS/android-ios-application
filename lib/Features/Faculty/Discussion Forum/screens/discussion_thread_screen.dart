@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_filex/open_filex.dart';
 
+import 'package:erp_app/Core/widgets/app_confirm_dialog.dart';
 import 'package:erp_app/Features/Faculty/E-learning Workarea/model/workarea_subject_model.dart';
 
 import '../Bloc/discussion_thread_bloc.dart';
@@ -165,25 +166,22 @@ class _ThreadViewState extends State<_ThreadView> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<bool> _confirm(String title, String body, String action) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(action),
-          ),
-        ],
-      ),
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String action, {
+    bool destructive = false,
+  }) {
+    return AppConfirmDialog.show(
+      context,
+      icon: destructive
+          ? Icons.delete_outline_rounded
+          : Icons.lock_outline_rounded,
+      title: title,
+      message: body,
+      confirmText: action,
+      isDestructive: destructive,
     );
-    return ok ?? false;
   }
 
   // ---- build ------------------------------------------------------------
@@ -432,6 +430,7 @@ class _ThreadViewState extends State<_ThreadView> {
                                   'Delete message?',
                                   'This cannot be undone.',
                                   'Delete',
+                                  destructive: true,
                                 );
                                 if (ok) bloc.add(DeletePost(reply.id));
                               },

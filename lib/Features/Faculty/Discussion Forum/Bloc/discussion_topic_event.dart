@@ -1,5 +1,3 @@
-import 'package:erp_app/Features/Faculty/E-learning Workarea/model/workarea_subject_model.dart';
-
 abstract class DiscussionTopicEvent {
   const DiscussionTopicEvent();
 }
